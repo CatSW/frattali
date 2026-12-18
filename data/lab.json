@@ -1,0 +1,390 @@
+{
+ "LAB_LOOK": {
+  "mode": "smooth",
+  "inmode": "flat",
+  "incol": "#000000"
+ },
+ "LAB": {
+  "newton": {
+   "title": "1 · Perché Newton a volte fallisce?",
+   "task": [
+    "Primo pulsante: Newton su f(z) = z³ − 2z + 2 con a = 1, cioè il metodo classico. Cerca le zone nere (timeout): sono punti che non raggiungono nessuna radice.",
+    "Il motivo: 0 → 1 → 0 è un ciclo del metodo, non una radice, e attira i punti vicini.",
+    "Secondo pulsante: stessa funzione con a = 1 + 0,5i («Rilassamento Re a» e «Rilassamento Im a»). Confronta le due viste."
+   ],
+   "steps": [
+    {
+     "label": "f(z) = z³ − 2z + 2, a = 1",
+     "state": {
+      "v": 1,
+      "fam": "newton",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": 0,
+        "cy": 0,
+        "span": 3.2,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "poly": 4,
+       "ar": 1,
+       "ai": 0
+      },
+      "pal": "smeraldo",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    },
+    {
+     "label": "Stessa f, a = 1 + 0,5i",
+     "state": {
+      "v": 1,
+      "fam": "newton",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": 0,
+        "cy": 0,
+        "span": 3.2,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "poly": 4,
+       "ar": 1,
+       "ai": 0.5
+      },
+      "pal": "pavone",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    }
+   ],
+   "q": "Che cosa succede alle zone nere con a complesso? E i confini fra i bacini delle tre radici restano frattali?"
+  },
+  "julia": {
+   "title": "2 · Dentro o fuori il Mandelbrot",
+   "task": [
+    "Ogni pulsante fissa un valore di c e mostra l'insieme di Julia di z² + c.",
+    "Prima di premere, prevedi dove sta c: nel corpo principale (cardioide), nel bulbo di periodo 3 attaccato al corpo principale (il «coniglio di Douady») o fuori dal Mandelbrot.",
+    "Poi guarda se l'insieme di Julia è un pezzo unico o polvere di punti."
+   ],
+   "steps": [
+    {
+     "label": "Cardioide: c = −0,2 + 0,2i",
+     "state": {
+      "v": 1,
+      "fam": "julia",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": 0,
+        "cy": 0,
+        "span": 3,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "d": 2,
+       "cr": -0.2,
+       "ci": 0.2
+      },
+      "pal": "pavone",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    },
+    {
+     "label": "Coniglio di Douady: c = −0,123 + 0,745i",
+     "state": {
+      "v": 1,
+      "fam": "julia",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": 0,
+        "cy": 0,
+        "span": 3,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "d": 2,
+       "cr": -0.123,
+       "ci": 0.745
+      },
+      "pal": "smeraldo",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    },
+    {
+     "label": "Esterno: c = 0,3 + 0,6i",
+     "state": {
+      "v": 1,
+      "fam": "julia",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": 0,
+        "cy": 0,
+        "span": 3,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "d": 2,
+       "cr": 0.3,
+       "ci": 0.6
+      },
+      "pal": "oceano",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    }
+   ],
+   "q": "Come si collega la forma dell'insieme di Julia alla posizione di c? Verifica nella famiglia Mandelbrot dove cade ciascun c."
+  },
+  "bif": {
+   "title": "3 · La strada verso il caos",
+   "task": [
+    "Biforcazione della mappa logistica: sull'asse orizzontale c'è r, su quello verticale i valori x visitati a regime.",
+    "Primo pulsante: al crescere di r il ramo unico si divide in 2, poi 4, 8… fino al caos. Le linee tratteggiate segnano r₁, r₂, r∞ e la finestra di periodo 3.",
+    "Secondo: i raddoppi da vicino (r da 3,4 a 3,6): conta i rami. Terzo: la finestra di periodo 3, dove dopo il caos torna l'ordine."
+   ],
+   "steps": [
+    {
+     "label": "Cascata 1 → 2 → 4 → 8 → caos",
+     "state": {
+      "v": 1,
+      "fam": "bif",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": 3.3,
+        "cy": 0.62,
+        "span": 0.75,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "axis": 0,
+       "guides": 1
+      },
+      "pal": "fuoco",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    },
+    {
+     "label": "Raddoppi da vicino (r 3,4–3,6)",
+     "state": {
+      "v": 1,
+      "fam": "bif",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": 3.5,
+        "cy": 0.5,
+        "span": 0.22,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "axis": 0,
+       "guides": 1
+      },
+      "pal": "fuoco",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    },
+    {
+     "label": "Finestra di periodo 3",
+     "state": {
+      "v": 1,
+      "fam": "bif",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": 3.8284,
+        "cy": 0.5,
+        "span": 0.06,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "axis": 0,
+       "guides": 1
+      },
+      "pal": "scarabeo",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    }
+   ],
+   "q": "Come cambia la distanza fra un raddoppio e il successivo? Che cosa compare dentro la finestra di periodo 3?"
+  },
+  "holo": {
+   "title": "4 · Olomorfo vs non olomorfo",
+   "task": [
+    "Tre mappe quadratiche: Mandelbrot z² + c, Burning Ship (|x| + i|y|)² + c e Tricorno z̄² + c.",
+    "Solo la prima è olomorfa (derivabile in z); nelle altre compaiono i valori assoluti o il coniugato.",
+    "Le viste affiancate mostrano una sola famiglia alla volta: applica i tre stati uno dopo l'altro (con B torni al precedente) e confronta contorni e simmetrie."
+   ],
+   "steps": [
+    {
+     "label": "Mandelbrot",
+     "state": {
+      "v": 1,
+      "fam": "mandel",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": -0.6,
+        "cy": 0,
+        "span": 2.7,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "d": 2
+      },
+      "pal": "pavone",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    },
+    {
+     "label": "Burning Ship",
+     "state": {
+      "v": 1,
+      "fam": "ship",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": -0.5,
+        "cy": 0.5,
+        "span": 2.6,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "v": 0,
+       "jul": 0
+      },
+      "pal": "fuoco",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    },
+    {
+     "label": "Tricorno",
+     "state": {
+      "v": 1,
+      "fam": "tricorn",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": -0.65,
+        "cy": 0,
+        "span": 2.8,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "d": 2
+      },
+      "pal": "scarabeo",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    }
+   ],
+   "q": "Quali simmetrie restano in ciascuna? Come cambia l'aspetto dei bordi quando si perde l'olomorfia?"
+  },
+  "profile": {
+   "title": "5 · Leggere il profilo",
+   "task": [
+    "Mandelbrot colorato con la fase finale e un segmento A→B che parte dall'insieme e sale verso l'esterno, lungo Re c = −0,75.",
+    "Se il pannello «Grafici» non è aperto, aprilo: mostra lungo il segmento μ e la fase.",
+    "Con «Profilo» (O) puoi tracciare un altro segmento."
+   ],
+   "steps": [
+    {
+     "label": "Segmento A→B sul Mandelbrot",
+     "state": {
+      "v": 1,
+      "fam": "mandel",
+      "layout": "1",
+      "active": 0,
+      "views": [
+       {
+        "id": 0,
+        "cx": -0.6,
+        "cy": 0.25,
+        "span": 1.2,
+        "rot": 0
+       }
+      ],
+      "P": {
+       "d": 2
+      },
+      "src": "final",
+      "profile": {
+       "view": 0,
+       "a": [
+        "-0.75",
+        "0"
+       ],
+       "b": [
+        "-0.75",
+        "0.5"
+       ]
+      },
+      "pal": "scarabeo",
+      "mode": "smooth",
+      "inmode": "flat",
+      "incol": "#000000"
+     }
+    }
+   ],
+   "q": "Dove la fase cambia bruscamente e dove varia in modo continuo? Prova a collegarlo alle bande di iterazione lungo il segmento."
+  }
+ }
+}

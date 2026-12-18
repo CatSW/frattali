@@ -1,0 +1,95 @@
+/* componenti: touch, didascalie, legenda, fonte colore, profilo e grafici (1.8-1.11) */
+/* 1.8.0 — touch e schermi piccoli */
+.vov,.vfr,.vtop{touch-action:none}
+.tchint{display:none}
+@media (pointer:coarse){.tchint{display:inline}}
+.vp>canvas{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.vmk{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #000,inset 0 0 0 1.5px #000;pointer-events:none;display:none}
+.vmk::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #000}
+.ctxm{position:fixed;z-index:50;display:none;flex-direction:column;min-width:168px;padding:4px;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.4),0 0 0 1px var(--rule);touch-action:manipulation}
+.ctxm button{font:15px/1.2 var(--sans);min-height:44px;text-align:left;border:0;background:none;color:inherit;padding:0 14px;border-radius:10px;cursor:pointer}
+.ctxm button:active{background:color-mix(in srgb,var(--ground),var(--ink) 12%)}
+@media (max-width:699px) and (min-height:500px){
+ .vgrid.l2,.vgrid.l3{grid-template-columns:minmax(0,1fr)}
+ .vgrid.l2{grid-template-rows:repeat(2,minmax(0,1fr))}
+ .vgrid.l3{grid-template-rows:repeat(3,minmax(0,1fr))}
+ .vgrid.l3 .vp.wide{grid-column:auto}
+ .stage.l3{aspect-ratio:auto;height:calc(100vh - 140px);height:calc(100dvh - 140px);min-height:480px}
+}
+@media (orientation:landscape) and (max-height:499px){
+ .stage,.app.full .stage{aspect-ratio:auto;height:calc(100vh - 24px);height:calc(100dvh - 24px);min-height:240px}
+}
+@media (max-width:699px),(orientation:landscape) and (max-height:499px){
+ .tbtn{min-height:40px;min-width:40px}
+ a.tbtn{display:inline-flex;align-items:center}
+ .vbtns button{width:40px;height:40px}
+ .badge{min-height:40px;display:inline-flex;align-items:center;padding:0 14px}
+ select,.ctl input[type=number]{min-height:40px}
+ .chk{min-height:40px}
+ .hud{flex-wrap:wrap;gap:4px}
+}
+/* 1.8.5 — pulsante «i» e didascalie a scomparsa */
+.ibtn{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:28px;margin:2px 0;padding:0;border:0;background:none;color:var(--muted);cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}
+.ibtn .ii{width:22px;height:22px;border:1.5px solid currentColor;border-radius:50%;display:flex;align-items:center;justify-content:center;font:italic 700 13px/1 var(--serif)}
+.ibtn[aria-expanded="true"]{color:var(--ink)}
+.ibtn[aria-expanded="true"] .ii{background:var(--ink);color:var(--ground);border-color:var(--ink)}
+.ibtn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.card>.ibtn{justify-self:start}
+.ipan[hidden]{display:none!important}
+@media (max-width:699px),(orientation:landscape) and (max-height:499px),(pointer:coarse){.ibtn{min-width:40px;min-height:40px}}
+/* 1.9.5 — legenda cromatica condivisa */
+.legend{margin:8px 2px 0;font:12px/1.35 var(--sans);color:var(--muted)}
+.lgrow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:flex-start}
+.lgmain{flex:1 1 260px;min-width:0}
+.lgbarw{position:relative;margin-top:18px}
+#lgbar{display:block;width:100%;height:12px;border:1px solid var(--rule);border-radius:4px}
+.lgmk{position:absolute;top:-4px;height:20px;width:2px;margin-left:-1px;background:var(--ink);box-shadow:0 0 0 1px var(--ground);pointer-events:none}
+.lgmk[hidden]{display:none}
+.lgmk b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding:0 0 2px;font:11px/1 var(--mono);color:var(--ink);white-space:nowrap;background:var(--ground)}
+.lgticks{position:relative;height:22px}
+.lgt{position:absolute;top:0;padding-top:5px;transform:translateX(-50%);font:11px/1.2 var(--mono);white-space:nowrap;cursor:default}
+.lgt::before{content:"";position:absolute;top:0;left:50%;height:4px;border-left:1px solid var(--muted)}
+.lgt.l{transform:none}.lgt.l::before{left:0}
+.lgt.r{transform:translateX(-100%)}.lgt.r::before{left:auto;right:0}
+.lgt.m::before{height:2px}
+.lgin{display:flex;align-items:center;gap:6px;margin-top:14px;padding:2px 6px 2px 2px;border:1px solid transparent;border-radius:6px}
+.lgin.hit{border-color:var(--ink);color:var(--ink)}
+.lgsw{width:26px;height:12px;flex:none;border:1px solid var(--rule);border-radius:3px}
+.lgcaprow{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
+.lgcap{margin:0;flex:1 1 220px}
+.lgcaprow .ipan{flex:0 0 100%;margin:2px 0 6px}
+.lgcaprow .ipan p{margin:4px 0}
+@media (min-width:900px) and (pointer:fine){#info-legenda{display:none}}
+/* 1.10.0 — fonte colore: sotto-controlli e descrizione dei preset */
+.srcbox{display:grid;gap:6px}
+#presetdesc,.srcnote{font-size:13px;color:var(--muted);margin:0}
+#presetdesc{white-space:pre-line}
+/* 1.9.0 — cursore informativo su più righe */
+.hud{align-items:flex-end}
+.hud span:nth-child(2){white-space:pre-line;max-width:100%;overflow-wrap:anywhere}
+
+/* 1.10.5 — profilo sezionale */
+.vpr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.vp>canvas.prof{cursor:crosshair}
+.vp>canvas.prof-h{cursor:grab}
+.vp>canvas.prof-hd{cursor:grabbing}
+
+/* 1.11.0 — pannello grafici profilo (75/25) */
+.profpanel{display:none;margin:10px 0 0;background:var(--card);border-radius:18px;padding:10px 12px 12px;gap:8px}
+.profpanel.open{display:grid}
+.profpanel .phead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between}
+.profpanel .phead h3{font:600 15px/1.3 var(--sans);margin:0}
+.profpanel .pctrls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.profpanel .pctrls select{font:13px var(--sans);padding:6px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--ground);color:var(--ink);min-height:36px}
+.profpanel .pbody{display:grid;grid-template-rows:3fr 1fr;gap:4px;min-height:200px;height:min(42vh,420px)}
+.profpanel .pchart{position:relative;min-height:0;background:#0a0a0a;border-radius:12px;overflow:hidden;border:1px solid var(--rule)}
+.profpanel .pchart canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.profpanel .plab{position:absolute;left:8px;top:6px;font:11px/1.3 var(--mono);color:#ccc;text-shadow:0 0 3px #000;pointer-events:none;max-width:92%}
+.profpanel .pmeta{font:12px/1.35 var(--mono);color:var(--muted);min-height:1.3em}
+.profpanel .pclose{min-width:36px;min-height:36px}
+@media (max-width:899px){
+ .profpanel.open{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;border-radius:18px 18px 0 0;max-height:42vh;box-shadow:0 -8px 28px rgba(0,0,0,.35);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ .profpanel .pbody{height:calc(42vh - 88px);min-height:160px}
+}
+.vpr .ptrn{stroke:#ffd166;stroke-width:1.5;stroke-dasharray:4 3}
+

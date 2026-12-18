@@ -1,0 +1,162 @@
+{
+ "src": "b142b7d57e6f",
+ "results": {
+  "mandel#0": [
+   "d05dfd80e30a",
+   "afba92f2b285",
+   "81cac9636767"
+  ],
+  "mandel#1": [
+   "9a661b1b4a38",
+   "3709baba8254",
+   "0d9fdead204b"
+  ],
+  "julia#0": [
+   "cec1c27d6cb3",
+   "b9bd9ac006a0",
+   "3e3e2997c3a8"
+  ],
+  "julia#1": [
+   "5e2defac7b6d",
+   "5992c9ca3de1",
+   "5854bfe24876"
+  ],
+  "ship#0": [
+   "9824c64f40bc",
+   "081a93703247",
+   "1541f72f3094"
+  ],
+  "ship#1": [
+   "85453c9bbf27",
+   "a84af04829de",
+   "71223e6448cb"
+  ],
+  "tricorn#0": [
+   "2d12e0773a7e",
+   "4c6c70cfe273",
+   "46371518c419"
+  ],
+  "tricorn#1": [
+   "20f1c75a66f8",
+   "f690747f885f",
+   "cc84b9b57b93"
+  ],
+  "newton#0": [
+   "a3df1d5e37dc",
+   "d31770383038",
+   "4370a59b0c4f"
+  ],
+  "newton#1": [
+   "c4d5aa97d424",
+   "28b3fffe7e03",
+   "63f7ae474217"
+  ],
+  "nova#0": [
+   "4a99e3794795",
+   "f74256354683",
+   "5d66426b9295"
+  ],
+  "nova#1": [
+   "afc60cc34968",
+   "dbad9d0218af",
+   "4c2b2e377e40"
+  ],
+  "phoenix#0": [
+   "91d75e10b3bc",
+   "d24c0ade7b75",
+   "6d0162e30ae2"
+  ],
+  "phoenix#1": [
+   "ed9c6ebca742",
+   "a1b9feb0ef79",
+   "61c293cf07e0"
+  ],
+  "magnet#0": [
+   "3444c491622e",
+   "fd684fc0c32e",
+   "20ebe95531fd"
+  ],
+  "magnet#1": [
+   "edc30856616c",
+   "af6297419cd0",
+   "838a84d592ab"
+  ],
+  "magnet2#0": [
+   "a04c2febeadd",
+   "935e5b1f9731",
+   "89be93a98e12"
+  ],
+  "magnet2#1": [
+   "dc87c10b1746",
+   "1dad614663e2",
+   "85483d05eb7a"
+  ],
+  "exp#0": [
+   "7edb44056a50",
+   "06198945043e",
+   "fafc12a6c9fc"
+  ],
+  "exp#1": [
+   "d6e1f3a890a3",
+   "663949a56af3",
+   "27c647998f6b"
+  ],
+  "sin#0": [
+   "4945fe3ecec4",
+   "f381e51c3c13",
+   "bc12e448b8d4"
+  ],
+  "sin#1": [
+   "4945fe3ecec4",
+   "f381e51c3c13",
+   "bc12e448b8d4"
+  ],
+  "buddha#0": [
+   "581c237595a5",
+   "741f5ee4c0f8"
+  ],
+  "buddha#1": [
+   "7e95aa5da4b6",
+   "0bca3ac9e418"
+  ],
+  "ifs#0": [
+   "08a17657d376",
+   "dfbea79d4bb2"
+  ],
+  "ifs#1": [
+   "3f8360d3b105",
+   "7fa40f4bff80"
+  ],
+  "strange#0": [
+   "0b7fbd257a6c",
+   "0b7fbd257a6c"
+  ],
+  "strange#1": [
+   "9547abcd7837",
+   "9547abcd7837"
+  ],
+  "bif#0": [
+   "808033fa11fd"
+  ],
+  "bif#1": [
+   "461a27ae518b"
+  ],
+  "geo#0": [
+   "9b9fab7a848a"
+  ],
+  "geo#1": [
+   "bbf4b403cd50"
+  ],
+  "x-deep14": [
+   "(nessuna risposta)",
+   "66841c5de92c",
+   "9d95636d59f9",
+   "02e3fd292199"
+  ],
+  "x-julia-final": [
+   "c96e51483a21",
+   "88f18dca4a12",
+   "c88385a1bf26"
+  ]
+ }
+}

@@ -362,3 +362,4 @@ ToolsTests/skill-verification/01-start-session-acquisition/golden/skill-uso-tool
 ToolsTests/skill-verification/01-start-session-acquisition/testdir/.turbo-ai/
 Tools/ContextBundler/.turbo-ai/
 ToolsTests/skill-verification/.ai-context/info_start_session/
+dist/

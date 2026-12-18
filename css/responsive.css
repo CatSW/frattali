@@ -1,0 +1,50 @@
+/* UI adattiva 1.17.0: html[data-ui] = wide | compact | short. Altre @media sparse: base.css (layout), components.css (touch, legenda, profilo) */
+/* 1.17.0 — UI adattiva: html[data-ui] = wide (come 1.16) | compact (verticale: barra in basso + bottom sheet a tab) | short (landscape basso: binario a sinistra + drawer a destra) */
+:root{--barh:calc(64px + env(safe-area-inset-bottom,0px))}
+.shead,#ctlbtn{display:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+html[data-ui=wide] #tabother{display:none}
+html:not([data-ui=wide]) .kicker,html:not([data-ui=wide]) .updated,html:not([data-ui=wide]) #ptog{display:none}
+html:not([data-ui=wide]) .head{margin:6px 0 4px}
+html:not([data-ui=wide]) .head h1{font-size:20px}
+html:not([data-ui=wide]) #share span{display:none}
+html:not([data-ui=wide]) .app{grid-template-columns:minmax(0,1fr)}
+html:not([data-ui=wide]) .panel{position:fixed;z-index:35;display:block;overflow:auto;overscroll-behavior:contain;background:var(--ground);box-shadow:0 -8px 28px rgba(0,0,0,.35);visibility:hidden;transition:transform .2s ease,visibility 0s .2s;padding:0 10px 12px;max-height:none}
+html:not([data-ui=wide]) .app.full .panel{display:block}
+html:not([data-ui=wide]) .panel.open{visibility:visible;transform:none;transition:transform .2s ease}
+html:not([data-ui=wide]) .panel>.card{display:none;margin:10px 0 0}
+html:not([data-ui=wide]) .panel>.card.tabon{display:grid}
+html:not([data-ui=wide]) .panel>.card>h3{display:none}
+html:not([data-ui=wide]) .shead{display:block;position:sticky;top:0;z-index:2;margin:0 -10px;padding:0 10px 6px;background:var(--ground)}
+.shandle{display:flex;align-items:center;justify-content:center;position:relative;height:36px;touch-action:none}
+.sgrip{width:40px;height:4px;border-radius:2px;background:var(--rule)}
+.sclose{position:absolute;right:0;top:0;width:44px;height:36px;border:0;background:none;color:var(--muted);font:16px/1 var(--sans);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:48px;padding:4px 2px;border:0;border-radius:12px;background:none;color:var(--muted);font:11px/1.1 var(--sans);cursor:pointer}
+.tab.on{background:var(--ink);color:var(--ground)}
+html[data-ui=compact] .panel{left:0;right:0;bottom:var(--barh);height:45dvh;border-radius:18px 18px 0 0;transform:translateY(calc(100% + var(--barh)))}
+html[data-ui=short] .panel{top:0;right:0;bottom:0;width:min(360px,70vw);border-radius:18px 0 0 18px;transform:translateX(100%)}
+html[data-ui=short] .sgrip{display:none}
+html[data-ui=compact] body{padding-bottom:calc(var(--barh) + 16px)}
+html[data-ui=compact] #mainbar{position:fixed;left:0;right:0;bottom:0;z-index:36;height:var(--barh);margin:0;padding:6px 8px env(safe-area-inset-bottom,0px);flex-wrap:nowrap;justify-content:space-around;align-items:center;gap:4px;background:var(--card);border-top:1px solid var(--rule)}
+html[data-ui=compact] #mainbar>.tbtn{flex-direction:column;gap:2px!important;padding:4px 6px!important;min-width:56px;min-height:48px;background:none;border-radius:12px;font-size:11px}
+html[data-ui=compact] #mainbar>.tbtn.on,html[data-ui=compact] #mainbar>.tbtn[aria-pressed=true]{background:var(--ink);color:var(--ground)}
+html[data-ui=compact] .seg .seglab{display:none}
+html[data-ui=compact] .profpanel.open{bottom:var(--barh)}
+html:not([data-ui=wide]) #ctlbtn{display:inline-flex;align-items:center;justify-content:center}
+html[data-ui=short] #mainbar{position:fixed;left:env(safe-area-inset-left,0px);top:0;bottom:0;width:56px;z-index:36;margin:0;padding:6px 4px;flex-direction:column;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;background:var(--card);border-right:1px solid var(--rule)}
+html[data-ui=short] #mainbar span{display:none}
+html[data-ui=short] #mainbar>.tbtn{padding:0!important;width:40px;justify-content:center}
+html[data-ui=short] .seg{flex-direction:column}
+html[data-ui=short] body{padding-left:calc(68px + env(safe-area-inset-left,0px))}
+html:not([data-ui=wide]) .ctl{grid-template-columns:minmax(0,1fr) 84px;row-gap:2px}
+html:not([data-ui=wide]) .ctl .cl{grid-column:1;grid-row:1}
+html:not([data-ui=wide]) .ctl input[type=number]{grid-column:2;grid-row:1}
+html:not([data-ui=wide]) .ctl input[type=range]{grid-column:1/-1;grid-row:2;min-height:36px}
+.trtabs{margin:0 0 4px}
+.trplayer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 2px}
+.trplayer input[type=range]{flex:1 1 180px;min-width:120px;accent-color:var(--ink)}
+.trplayer .tbtn:disabled,#pnviaggio .tbtn:disabled{opacity:.45;cursor:default}
+.trmono{font:13px var(--mono);color:var(--muted);white-space:nowrap}
+.trinfo{margin:2px 0 6px;font-size:13px;color:var(--muted)}
+.trhint{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--muted)}

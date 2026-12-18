@@ -1,0 +1,47 @@
+/* Viaggi: regia/Safe Frame (2.1.0) ed editor delle tappe (2.0.5) */
+/* 2.1.0 · regia: letterbox in riproduzione (il canvas si riduce al Safe Frame, il resto resta nero) e pannello */
+.vp.sfl>canvas{position:absolute;left:var(--sfx,0);top:var(--sfy,0);width:var(--sfw,100%);height:var(--sfh,100%)}
+.vp.sfl .vfr,.vp.sfl .vpr,.vp.sfl .vmk{display:none}
+.trreg{margin:8px 0 2px;border:1px solid var(--rule);border-radius:10px;padding:6px 10px 8px}
+.trreg>summary{cursor:pointer;font-weight:600;font-size:13.5px;min-height:28px}
+.trreg .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:6px}
+.trreg label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.trreg input[type=number],.trreg select{height:36px;padding:0 6px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);font:14px var(--sans)}
+.trreg .rgcr{display:flex;align-items:center;gap:4px}
+.trreg .rgcr input{width:100%;min-width:0}
+.trreg .tbtn:disabled{opacity:.45;cursor:default}
+.trfork{margin-top:8px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--ground)}
+.trfork h4{margin:0 0 4px;font-size:13.5px}
+.trfork fieldset{border:0;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:4px}
+.trfork legend{font-size:12px;color:var(--muted);padding:0;margin-bottom:2px}
+.trfork fieldset label,.trfork .fkchk{flex-direction:row;align-items:center;gap:6px;font-size:13px;color:var(--ink)}
+/* 2.0.5 — editor delle tappe */
+.trtlw{margin:8px 0 2px}
+.trtl{position:relative;height:30px;margin:0 9px}
+.trtl:before{content:"";position:absolute;left:0;right:0;top:14px;height:2px;background:var(--rule)}
+.trmk{position:absolute;top:3px;transform:translateX(-50%);min-width:24px;height:24px;padding:0 4px;border:1.5px solid var(--ink);border-radius:12px;background:var(--ground);color:var(--ink);font:600 11px/1 var(--sans);cursor:pointer}
+.trmk.on{background:var(--ink);color:var(--ground)}
+.trtlw input[type=range]{display:block;width:100%;margin:0;min-height:28px;accent-color:var(--ink)}
+.trlist{display:flex;flex-direction:column;gap:4px;margin:6px 0;max-height:min(44vh,420px);overflow:auto}
+html:not([data-ui=wide]) .trlist{max-height:none;overflow:visible}
+.trrow{border:1px solid var(--rule);border-radius:10px;background:var(--ground)}
+.trrow.on{border-color:var(--ink)}
+.trrow.drag{opacity:.55}
+.trrow.dropu{box-shadow:0 -3px 0 var(--ink)}
+.trrow.dropd{box-shadow:0 3px 0 var(--ink)}
+.trhead{display:flex;align-items:center;gap:4px;padding:3px 4px}
+.trh{flex:none;width:30px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:grab;touch-action:none;user-select:none;font-size:18px}
+.trn{flex:none;min-width:30px;height:30px;border:0;border-radius:15px;background:var(--rule);color:var(--ink);font:600 12px var(--sans);cursor:pointer}
+.trrow.on .trn{background:var(--ink);color:var(--ground)}
+.trname{flex:1 1 auto;min-width:0;height:34px;padding:0 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--ink);font:14px var(--sans)}
+.trname:focus{border-color:var(--rule);background:var(--card)}
+.trmv{flex:none;width:36px;height:36px;padding:0!important;justify-content:center}
+.trdet{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:4px 8px 8px}
+.trdet label{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--muted)}
+.trdet input,.trdet select{height:36px;padding:0 6px;border:1px solid var(--rule);border-radius:8px;background:var(--card);color:var(--ink);font:14px var(--sans)}
+.trdet input:disabled,.trdet select:disabled{opacity:.5}
+.trbtns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+html:not([data-ui=wide]) #sharepanel{position:fixed;z-index:35;margin:0!important;overflow:auto;overscroll-behavior:contain;background:var(--ground);box-shadow:0 -8px 28px rgba(0,0,0,.35);border-radius:18px 18px 0 0}
+html[data-ui=compact] #sharepanel{left:0;right:0;bottom:var(--barh);max-height:45dvh}
+html[data-ui=short] #sharepanel{top:0;right:0;bottom:0;width:min(360px,70vw);border-radius:18px 0 0 18px}
+

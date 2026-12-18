@@ -5,7 +5,7 @@ author: IK0VCK
 type: changelog
 product: fractal-explorer
 license: MIT
-updated: 2026-11-26
+updated: 2026-12-19
 ---
 # Changelog — Esploratore di Frattali
 
@@ -15,6 +15,15 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), ver
 - `1.x.0` = incrementi funzionali successivi (una release per ogni blocco di lavoro concluso).
 
 Le date sono nel formato `AAAA-MM-GG`.
+
+## 2.1.1 · 2026-12-19 · Struttura modulare (acquisizione)
+
+### Novità
+- Acquisita nella radice del repository la struttura modulare ES (`js/`, `css/`, `fragments/guida.html`, `data/lab.json`, `docs/`, `tools/`, `tests/`) mantenendo `fractal-explorer.html` come punto di ingresso.
+- Aggiornato `Readme.md` con le istruzioni di esecuzione locale, l'inventario dei moduli e gli strumenti Node.
+
+### Limiti noti
+- `tools/check-modules.mjs` e `tools/build-monolith.mjs` puntano ancora a `index.html` invece che a `fractal-explorer.html`; `index.html` mantiene il redirect preesistente verso `./fractal-explore.html`.
 
 ## 2.1.0 · 28/11/2026 · Regia: form factor, Safe Frame, letterbox
 
