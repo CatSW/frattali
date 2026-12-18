@@ -1,0 +1,30 @@
+# Fine riga: Git decide il testo; i sorgenti restano LF nel working tree (nessun warning LF->CRLF con autocrlf=true)
+* text=auto
+.gitattributes text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.txt text eol=lf
+# Wrapper operativi Windows: CRLF
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+# Binari
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+# Le regole seguenti restano in fondo: l'ultima che corrisponde vince, quindi prevalgono su quelle generiche
+# Baseline e golden: byte-esatti, nessuna conversione di fine riga, nessun controllo whitespace
+tests/baseline/** -text -whitespace
+tests/golden/** -text -whitespace
+# Strumenti e documenti di sviluppo: LF
+tools/*.py text eol=lf
+.ai-context/docs/*.md text eol=lf
