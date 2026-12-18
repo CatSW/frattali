@@ -7,15 +7,15 @@ type: root-readme
 version: 1.0
 updated: 2026-11-20
 ---
-# [Esploratore di Frattali](https://catsw.github.io/frattali/fractal-explorer.html) <img src="CatSW.png" width=30 />
+# [Esploratore di Frattali](https://catsw.github.io/frattali/fractal-explorer.html) <img src="Documentation/CatSW.png" width=30 />
 
-[Guida Rapida Esploratore di Frattali](Guida_Rapida_Esploratore_Frattali.md)
+[Guida Rapida Esploratore di Frattali](Documentation/Guida_Rapida_Esploratore_Frattali.md)
 
-[Manuale Esploratore di Frattali](Manuale_Esploratore_Frattali.md)
+[Manuale Esploratore di Frattali](Documentation/Manuale_Esploratore_Frattali.md)
 
 [Esploratore di polinomi](https://catsw.github.io/polinomi-fz/Esploratore_di_Polinomi.html)
 
-[Changelog](Changelog.md)
+[Changelog](Documentation/Changelog.md)
 
 ## Installazione
 
@@ -33,7 +33,7 @@ In modalità offline non si possono usare i link html per aprire il laboratorio 
 
 Questo progetto è distribuito sotto Licenza MIT. Per il testo completo, consultare il file `LICENSE` presente nella radice del repository.
 
-<div><img style="margin-left: 30px; margin-bottom: 5px;" src="CatSW_2.png"/></div>
+<div><img style="margin-left: 30px; margin-bottom: 5px;" src="Documentation/CatSW_2.png"/></div>
 
 - Copyright: © 2026 Stefano Vesco (IK0VCK) - CatSW.
 - Uso Commerciale e Privato: Gratuito e consentito senza restrizioni.
