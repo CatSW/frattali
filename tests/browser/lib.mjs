@@ -12,7 +12,7 @@ export function serve(root,port){
 }
 function findChrome(){
   if(process.env.CHROME_PATH)return process.env.CHROME_PATH;
-  const c=['C:\Program Files\Google\Chrome\Application\chrome.exe','C:\Program Files (x86)\Google\Chrome\Application\chrome.exe','C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
+  const c=['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe','C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe','/usr/bin/google-chrome','/usr/bin/chromium','/usr/bin/chromium-browser','/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
   const f=c.find(p=>fs.existsSync(p));if(!f)throw new Error('Chrome/Edge non trovato: imposta la variabile CHROME_PATH');return f;
 }
 export async function launch(){

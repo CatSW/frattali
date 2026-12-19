@@ -83,7 +83,7 @@ Rollback:
 Readme.md
 </task>
 
-## M2 — Equivalenza funzionale, test da polinomi-fz e chiusura documentale [BOZZA]
+## M2 — Equivalenza funzionale, CSS, suite di test e chiusura [DETTAGLIATA]
 
 ### 2.0 Definizione milestone M2
 <task tid="2.0">
@@ -104,4 +104,174 @@ Acceptance criteria:
 - Nessun file di codice o di piano modificato in 2.0.
 Out of scope:
 - Modifica diretta di .ai-context/Piano-Multi-Task.md o di file applicativi/test.
+</task>
+
+### 2.1 Fix CSS/DOM/comportamento, entry point e tool base
+<task tid="2.1">
+Title: Fix CSS/DOM/comportamento, entry point e tool base
+Objective: Correggere gli errori immediati su `index.html`, `fractal-explorer.html`, `tools/check-modules.mjs`, `tools/build-monolith.mjs` e `tests/browser/lib.mjs`, indagare sistematicamente eventuali regressioni CSS, DOM, rendering o comportamento dell'app modulare (`2.1.1`) rispetto a `monolitic-baseline/fractal-explorer.html` (`2.1.0`) e correggerle.
+Risk: R2 · Dependencies: 2.0 · Doc impact: note
+Target Paths / Actions:
+- Rispettare le decisioni M1: `fractal-explorer.html` resta l'`EntryFile` invariabile; `monolitic-baseline/fractal-explorer.html` non va modificata; `Readme.md` mantiene il case e i link verso `Documentation/`; `.gitignore` mantiene `dist/` e regole `.turbo-ai/`.
+- Correggere `index.html`: `<meta http-equiv="refresh" content="0; url=./fractal-explorer.html">`, `<a href="./fractal-explorer.html">` e `<title>Esploratore di Frattali</title>`.
+- Aggiornare in `fractal-explorer.html` il testo statico di `<a id="guide">` da `Guida - Ver. 2.1.0` a `Guida - Ver. 2.1.1` (coerente con `js/core/version.js`).
+- Correggere `tools/check-modules.mjs` (leggere `fractal-explorer.html` anziché `index.html` per il controllo versione; verificare anche `js/main.js` e il target di `index.html`) e `tools/build-monolith.mjs` (leggere `fractal-explorer.html` anziché `index.html`, generare `dist/esploratore-frattali.html` verificando che funzioni anche da `file://`).
+- Correggere `tests/browser/lib.mjs` (`findChrome()` con backslash Windows escapati `\\`).
+- Eseguire in Playwright Python (`ThreadingHTTPServer`) una verifica comparativa completa tra `monolitic-baseline/fractal-explorer.html` e `fractal-explorer.html` (+ `dist/esploratore-frattali.html`) su: CSS/layout (`wide`, `compact`, `short`, `legend`, `profpanel`, `sharepanel`, `guida`), costruzione DOM (`guida-mount`, `lab.json`, `makeInfo`, `vgrid` 1/2/4 viste, `overlays`, `profile`), interazioni e stati (`tests/browser/states.json`, CPU `?gpu=0` e WebGL2 `?gpu=1`, `?s=`, `?t=`, `anim`, `save`, `back`); correggere ogni anomalia emersa in `fractal-explorer.html`, `css/*.css`, `fragments/guida.html`, `js/**`.
+Acceptance criteria:
+- `node tools/check-modules.mjs` termina con exit 0.
+- `node tools/build-monolith.mjs` genera `dist/esploratore-frattali.html` senza errori.
+- `index.html` reindirizza correttamente a `./fractal-explorer.html` con titolo corretto.
+- Nessuna anomalia CSS, DOM, console o funzionale tra versione modulare (e monolite rigenerato) e `monolitic-baseline/fractal-explorer.html`; `node tests/golden-engine.mjs` e `node tests/golden-trip.mjs` restano verdi.
+- PROPAGATE TO 2.2, 2.3, 2.4: eventuali fix a moduli, `css/`, `tools/` o contratti in `js/` e decisioni su `build-monolith.mjs`.
+Out of scope:
+- Riscrittura completa della suite unit/E2E (demandata a 2.2 e 2.3) o aggiornamento manuali utente (demandato a 2.5).
+##### Extra Startup Files
+.ai-context/doc-notes/1.1.md
+.ai-context/doc-notes/1.2.md
+.ai-context/doc-notes/1.3.md
+index.html
+fractal-explorer.html
+js/main.js
+js/app.js
+js/core/version.js
+js/ui/shell.js
+js/state/state-io.js
+tools/check-modules.mjs
+tools/build-monolith.mjs
+tests/browser/lib.mjs
+tests/browser/compare.mjs
+tests/browser/interact.mjs
+tests/browser/replay.mjs
+tests/browser/states.json
+</task>
+
+### 2.2 Unit test Node e strumenti di verifica statica
+<task tid="2.2">
+Title: Unit test Node e strumenti di verifica statica
+Objective: Integrare `tools/` (controlli statici e case-sensitivity ispirati a `C:\Repo\CatSW\polinomi-fz\tools\check_deps.py`) e creare la suite di unit test Node (`tests/unit/*.test.mjs`) per i moduli puri e core di `frattali`.
+Risk: R2 · Dependencies: 2.1 · Doc impact: note
+Target Paths / Actions:
+- Rispettare le decisioni M1/2.1: `fractal-explorer.html` resta l'`EntryFile` invariabile (`index.html` è solo redirect); `monolitic-baseline/fractal-explorer.html` e `Documentation/` restano intatti.
+- Ispezionare `C:\Repo\CatSW\polinomi-fz\tools\check_deps.py` e i test di riferimento in `C:\Repo\CatSW\polinomi-fz\tests\unit\` (`dom.test.mjs`, `state.test.mjs`, `persist.test.mjs`, `palette.test.mjs`, `presets.test.mjs`).
+- Integrare `tools/check-modules.mjs` (o affiancare `tools/check-deps.py` se opportuno, mantenendo `check-modules.mjs` funzionante senza dipendenze npm) con: controllo case-sensitivity tramite `git ls-files` (per compatibilità GitHub Pages su Linux), verifica di tutti i path letterali `fetch()`/`import()`/`src`/`href`, controllo script classici del motore (`engine-*.js`) e top-level `await` ammessi solo dove previsto da `docs/CONTRACT.md` (`engine/loader.js`, `ui/lab.js`).
+- Creare in `tests/unit/` test automatici con `node:test` e `node:assert/strict` (zero dipendenze esterne) per: `js/lib/bigfix.js`, `js/lib/viewmath.js`, `js/core/core.js`, `js/core/version.js`, `js/data/families.js`, `js/data/palettes.js`, `js/color/color.js` (con mock DOM minimo), `js/state/state-io.js` (roundtrip/clamping/Newton/query `?s=`), `js/trip/trip.js` (edge case aggiuntivi rispetto a `tests/golden-trip.mjs`).
+- Eseguire `node --test tests/unit/*.test.mjs`, `node tests/golden-engine.mjs`, `node tests/golden-trip.mjs`, `node tools/check-modules.mjs` (e l'eventuale tool Python).
+Acceptance criteria:
+- Tutti gli unit test in `tests/unit/*.test.mjs` passano con `node --test tests/unit/*.test.mjs` (exit 0).
+- I controlli statici di `tools/` passano con exit 0 inclusa la verifica case-sensitivity dei percorsi.
+- I golden Node (`golden-engine.mjs`, `golden-trip.mjs`) restano verdi (exit 0).
+- PROPAGATE TO 2.3, 2.4: comandi e script introdotti in `tools/` e `tests/unit/`.
+Out of scope:
+- Suite E2E browser Playwright e cattura golden browser (task 2.3); aggiornamento documentazione utente (task 2.5).
+##### Extra Startup Files
+.ai-context/doc-notes/2.1.md
+docs/CONTRACT.md
+tools/check-modules.mjs
+js/core/core.js
+js/core/version.js
+js/lib/bigfix.js
+js/lib/viewmath.js
+js/data/families.js
+js/data/palettes.js
+js/color/color.js
+js/state/state-io.js
+js/trip/trip.js
+tests/golden-engine.mjs
+tests/golden-trip.mjs
+</task>
+
+### 2.3 Suite E2E browser, golden test e parità vs baseline
+<task tid="2.3">
+Title: Suite E2E browser, golden test e parità vs baseline
+Objective: Realizzare la suite E2E browser e i golden test in Playwright Python (su modello di `C:\Repo\CatSW\polinomi-fz`) e verificare l'equivalenza funzionale e visiva dell'app modulare `fractal-explorer.html` (e del monolite rigenerato) rispetto a `monolitic-baseline/fractal-explorer.html`.
+Risk: R2 · Dependencies: 2.1, 2.2 · Doc impact: note
+Target Paths / Actions:
+- Rispettare le decisioni M1/2.1: `fractal-explorer.html` resta l'`EntryFile` invariabile e `monolitic-baseline/fractal-explorer.html` non va modificata; i parametri URL dell'app sono `?s=` e `?t=` (nessun uso di `#v=`).
+- Ispezionare `C:\Repo\CatSW\polinomi-fz\tools\capture_golden.py` e i test `C:\Repo\CatSW\polinomi-fz\tests\e2e\` (`persist_e2e.py`, `panel_e2e.py`, `plane_e2e.py`).
+- Creare in `tests/e2e/` la suite Playwright Python (eseguibile su Chromium headless con `ThreadingHTTPServer`, senza richiedere `puppeteer-core`) per coprire:
+  - persistenza e link (`?s=`, `?t=`, export/import JSON, override Newton, verifica comportamento su URL `#v=` assente in `frattali` vs `?s=`/`?t=`);
+  - viewport e interazioni (pan, zoom `+/-`/wheel/box-zoom, `reset`, `back`, marker, Julia dal marker, layout `1`/`2`/`4`, `frames`, `grid`, `profile` e `profpanel`);
+  - UI, famiglie e responsive (`wide`/`compact`/`short`, preset, stili/palette/luce, `guida` fisarmonica, `lab.json`);
+  - Viaggi (`trip`: tappe, Safe Frame, letterbox, fork aspect ratio, anteprima, riproduzione) ed engine CPU (`?gpu=0`) / WebGL2 (`?gpu=1`).
+- Implementare `tools/capture_golden.py` (o script equivalente in `tools/` + `tests/golden/`) per acquisizione/verifica di impronte canvas, stato/JSON e layout rispetto a `monolitic-baseline/fractal-explorer.html` su tutti gli stati deterministici di `tests/browser/states.json` (escludendo Buddhabrot stocastico come da `docs/CONTRACT.md`) e su `tests/fixtures/trip-states.json`.
+- Correggere eventuali difetti residui individuati durante E2E/golden e rieseguire tutte le suite fino a esito completamente verde.
+Acceptance criteria:
+- Tutti i test `tests/e2e/*_e2e.py` passano con exit 0 senza `pageerror` o errori console/HTTP.
+- Verifica golden e confronto di parità `monolitic-baseline/fractal-explorer.html` vs `fractal-explorer.html` (e `dist/esploratore-frattali.html`) verdi su CPU e WebGL2 (escluso Buddhabrot bit-a-bit).
+- `node --test tests/unit/*.test.mjs`, `node tests/golden-engine.mjs`, `node tests/golden-trip.mjs` e `node tools/check-modules.mjs` verdi.
+- PROPAGATE TO 2.4, 2.5: elenco esatto script E2E/golden, comandi di esecuzione e risultati di parità verificati (incluso chiarimento `?s=`/`?t=` vs `#v=`).
+Out of scope:
+- Riscrittura manuale e changelog di chiusura milestone (task 2.5).
+##### Extra Startup Files
+.ai-context/doc-notes/2.1.md
+.ai-context/doc-notes/2.2.md
+docs/CONTRACT.md
+fractal-explorer.html
+tests/browser/lib.mjs
+tests/browser/compare.mjs
+tests/browser/interact.mjs
+tests/browser/replay.mjs
+tests/browser/states.json
+tests/fixtures/trip-states.json
+tools/build-monolith.mjs
+</task>
+
+### 2.4 Aggiornamento mappa architetturale e contratti (docs/ e tools/)
+<task tid="2.4">
+Title: Aggiornamento mappa architetturale e contratti (docs/ e tools/)
+Objective: Allineare `docs/CONTRACT.md`, `docs/API.md`, `tools/api-index.mjs`, `tools/build-monolith.mjs` e `tools/check-modules.mjs` allo stato effettivo di moduli, test e contratti dopo le correzioni di 2.1–2.3.
+Risk: R1 · Dependencies: 2.1, 2.2, 2.3 · Doc impact: note
+Target Paths / Actions:
+- Aggiornare `docs/CONTRACT.md`: sostituire `index.html` con `fractal-explorer.html` nella sezione `## Versione` (`EntryFile` invariabile per governance), documentare il contratto dei link `?s=`/`?t=`, gli script in `tools/` (`check-modules.mjs`, `build-monolith.mjs`, `api-index.mjs`, eventuale `check-deps.py`/`capture_golden.py`) e le suite in `tests/` (`unit/`, `e2e/`, `golden-*`).
+- Verificare e aggiornare `tools/api-index.mjs` (se necessario rispetto a nuovi moduli o firme) e rigenerare `docs/API.md` (con `espree` temporaneo senza committare `node_modules/`, oppure verificando/aggiornando il generatore), controllando che export, import, usi di `RT` e scritture su `S` rispecchino fedelmente il codice.
+- Verificare la coerenza di `tools/build-monolith.mjs` e `tools/check-modules.mjs` con `docs/CONTRACT.md` e `docs/API.md`, rieseguendo tutti i controlli statici, unit, golden ed E2E.
+Acceptance criteria:
+- `docs/CONTRACT.md` e `docs/API.md` sono allineati al 100% con moduli, contratti, strumenti e test correnti (nessun riferimento errato a `index.html` come shell dell'app).
+- `node tools/check-modules.mjs`, `node tools/build-monolith.mjs`, `node --test tests/unit/*.test.mjs`, `node tests/golden-engine.mjs`, `node tests/golden-trip.mjs` e la suite E2E passano tutti con exit 0.
+- PROPAGATE TO 2.5: inventario aggiornato di `tools/`, `tests/`, `docs/` e sintesi architetturale per `Readme.md`, `Manuale` e `Changelog.md`.
+Out of scope:
+- Aggiornamento della documentazione utente in `Documentation/` e `Readme.md` (task 2.5).
+##### Extra Startup Files
+.ai-context/doc-notes/2.1.md
+.ai-context/doc-notes/2.2.md
+.ai-context/doc-notes/2.3.md
+docs/CONTRACT.md
+docs/API.md
+tools/api-index.mjs
+tools/build-monolith.mjs
+tools/check-modules.mjs
+</task>
+
+### 2.5 Chiusura documentale milestone M2 e allineamento TDM
+<task tid="2.5">
+Title: Chiusura documentale milestone M2 e allineamento TDM
+Objective: Aggiornare la documentazione di prodotto (`Documentation/Changelog.md`, `Documentation/Manuale_Esploratore_Frattali.md`, `Documentation/Guida_Rapida_Esploratore_Frattali.md`, `Readme.md`) integrando le novità dalla 1.17.0 alla 2.1.1/M2 e completare l'allineamento finale TDM della milestone M2.
+Risk: R1 · Dependencies: 2.1, 2.2, 2.3, 2.4 · Doc impact: none
+Role: documenter:product
+Target Paths / Actions:
+- Aggiornare `Documentation/Manuale_Esploratore_Frattali.md` (attualmente alla 1.17.0) includendo tutte le funzionalità introdotte fino alla versione corrente (UI adattiva 1.17.0, Viaggi 2.0.0, editor tappe 2.0.5, Regia/Safe Frame/letterbox 2.1.0, architettura modulare 2.1.1 e link `?s=`/`?t=`).
+- Aggiornare `Documentation/Guida_Rapida_Esploratore_Frattali.md` in coerenza con il manuale e la versione corrente.
+- Aggiornare `Readme.md` preservando i link a `Documentation/<file>`, `fractal-explorer.html` come entry point, la tabella dei moduli e la sezione strumenti/test con i comandi effettivi (`tools/`, `tests/unit/`, `tests/e2e/`, `golden-*`).
+- Aggiornare `Documentation/Changelog.md` in formato Keep a Changelog preservando intatto tutto lo storico esistente e aggiungendo il solo delta della milestone M2 (correzioni CSS/DOM/`index.html`/`tools`, suite unit/E2E/golden, allineamento contratti e documentazione).
+- Verificare l'assenza di qualsiasi riferimento ad AI, prompt o workflow agentici nei file di prodotto (`Documentation/`, `Readme.md`, `docs/`) e l'allineamento completo TDM (codice, test verdi, `git status`).
+Acceptance criteria:
+- `Documentation/Changelog.md`, `Documentation/Manuale_Esploratore_Frattali.md`, `Documentation/Guida_Rapida_Esploratore_Frattali.md` e `Readme.md` aggiornati e coerenti con il codice e i test verdi di M2.
+- Nessun riferimento AI/workflow nei documenti di prodotto; storico del changelog preservato intatto; link a `Documentation/` validi.
+- Verifica finale TDM positiva (tutte le suite unit, golden, E2E e check statici verdi).
+Out of scope:
+- Modifiche al codice applicativo `js/`, `css/`, `fractal-explorer.html` o ai test.
+##### Extra Startup Files
+.ai-context/doc-notes/1.1.md
+.ai-context/doc-notes/1.2.md
+.ai-context/doc-notes/1.3.md
+.ai-context/doc-notes/2.1.md
+.ai-context/doc-notes/2.2.md
+.ai-context/doc-notes/2.3.md
+.ai-context/doc-notes/2.4.md
+Documentation/Changelog.md
+Documentation/Manuale_Esploratore_Frattali.md
+Documentation/Guida_Rapida_Esploratore_Frattali.md
+Readme.md
+docs/CONTRACT.md
 </task>

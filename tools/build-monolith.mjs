@@ -5,14 +5,14 @@ import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} fro
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=process.argv[2]||path.join(ROOT,'dist','esploratore-frattali.html');
 const R=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
-let html=R('index.html');
+let html=R('fractal-explorer.html');
 // 1) CSS: i <link> diventano un unico <style> (stesso ordine = stessa cascata)
-const links=[...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\n?/g)];
+const links=[...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\r?\n?/g)];
 const css=links.map(m=>R(m[1])).join('');
 html=html.replace(links[0][0],'<style>\n'+css+'\n</style>\n');
 for(const m of links.slice(1))html=html.replace(m[0],'');
 // 2) guida
-html=html.replace('<div id="guida-mount"></div>',R('fragments/guida.html').replace(/\n$/,''));
+html=html.replace('<div id="guida-mount"></div>',()=>R('fragments/guida.html').replace(/\r?\n$/,''));
 // 3) motore: sorgente concatenato in <script type=text/plain>
 const engine=['engine-bands.js','engine-density.js','engine-main.js'].map(f=>R('js/engine/'+f)).join('');
 if(/<\/script/i.test(engine))throw new Error('il motore contiene </script');
