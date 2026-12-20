@@ -68,12 +68,15 @@ s();addEventListener('resize',s);addEventListener('orientationchange',s);})();</
    <span class="seg" role="group" aria-label="Numero di viste"><span class="seglab">Viste</span><button class="tbtn on" id="lay1" type="button" aria-pressed="true" title="Una vista">1</button><button class="tbtn" id="lay2" type="button" aria-pressed="false" title="Due viste (affiancate o impilate)">2</button><button class="tbtn" id="lay4" type="button" aria-pressed="false" title="Quattro viste (griglia 2×2)">4</button></span>
    <button class="tbtn on" id="frames" type="button" aria-pressed="true" hidden title="Mostra o nascondi, su ogni vista, le cornici delle altre viste">Cornici</button>
    <button class="tbtn" id="grid" data-cap="grid" type="button" aria-pressed="false" aria-keyshortcuts="G" title="Mostra o nascondi gli assi e le tacche del piano di Gauss (G)">Griglia</button>
+   <button class="tbtn" id="anim">Anima colori</button>
+   <button class="tbtn" id="morebtn" type="button" aria-expanded="false" aria-controls="morepanel" title="Altre azioni" aria-label="Altre azioni"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Altre azioni</span></button>
+  </div>
+  <div class="bar morepanel" id="morepanel" role="region" aria-label="Altre azioni" hidden>
+   <button class="tbtn" id="pick" data-cap="juliaPick" type="button" aria-pressed="false" title="Apre il Julia con c uguale al marker della vista attiva. Senza marker resta acceso in attesa del prossimo clic o tocco sulla vista.">Julia dal marker</button>
    <button class="tbtn" id="profile" data-cap="profile" type="button" aria-pressed="false" aria-keyshortcuts="O" title="Traccia un segmento profilo sul piano complesso (O)">Profilo</button>
    <button class="tbtn" id="profclear" data-cap="profile" type="button" title="Rimuovi il segmento profilo dalla vista attiva">Cancella profilo</button>
    <button class="tbtn" id="profcenter" data-cap="profile" type="button" title="Inquadra il segmento profilo nella vista attiva">Centra sul segmento</button>
    <button class="tbtn" id="profgraf" data-cap="profile" type="button" aria-pressed="false" title="Mostra o nascondi i grafici del profilo sezionale">Grafici</button>
-   <button class="tbtn" id="pick" data-cap="juliaPick" type="button" aria-pressed="false" title="Apre il Julia con c uguale al marker della vista attiva. Senza marker resta acceso in attesa del prossimo clic o tocco sulla vista.">Julia dal marker</button>
-   <button class="tbtn" id="anim">Anima colori</button>
    <button class="tbtn" id="save">Salva PNG</button>
    <button class="tbtn" id="ptog">Nascondi pannello</button>
    <button class="tbtn" id="sharestate" type="button">Esporta JSON</button>
@@ -157,37 +160,43 @@ s();addEventListener('resize',s);addEventListener('orientationchange',s);})();</
 
 
  <div class="panel">
-  <div class="card">
-   <h3>Frattale</h3>
-   <div class="sel"><span class="cl">Famiglia</span><select id="fam"></select></div>
-   <div class="sel"><span class="cl">Preset</span><select id="preset"></select></div>
-   <p class="pdesc" id="presetdesc" style="display:none"></p>
-   <div id="params" style="display:grid;gap:6px"></div>
-   <div id="iterbox" style="display:grid;gap:6px"></div>
-   <label class="chk" id="autobox"><input type="checkbox" id="auto" checked> Iterazioni automatiche con lo zoom</label>
-   <div class="sel"><span class="cl">Qualità</span><select id="qual">
-     <option value="veloce">Veloce (½ risoluzione)</option><option value="normale" selected>Normale (nativa)</option><option value="alta">Alta (1,5× sovracampionata)</option><option value="ultra">Ultra (2,2× sovracampionata)</option></select></div>
+  <div class="card" id="card-f">
+   <h3 class="ch"><button type="button" class="ctog" id="ctog-f" aria-expanded="true" aria-controls="cbody-f"><span>Frattale</span></button></h3>
+   <div class="cbody" id="cbody-f">
+    <div class="sel"><span class="cl">Famiglia</span><select id="fam"></select></div>
+    <div class="sel"><span class="cl">Preset</span><select id="preset"></select></div>
+    <p class="pdesc" id="presetdesc" style="display:none"></p>
+    <div id="params" style="display:grid;gap:6px"></div>
+    <div id="iterbox" style="display:grid;gap:6px"></div>
+    <label class="chk" id="autobox"><input type="checkbox" id="auto" checked> Iterazioni automatiche con lo zoom</label>
+    <div class="sel"><span class="cl">Qualità</span><select id="qual">
+      <option value="veloce">Veloce (½ risoluzione)</option><option value="normale" selected>Normale (nativa)</option><option value="alta">Alta (1,5× sovracampionata)</option><option value="ultra">Ultra (2,2× sovracampionata)</option></select></div>
+   </div>
   </div>
-  <div class="card">
-   <h3>Colore</h3>
-   <div class="sel"><span class="cl">Stile pronto</span><select id="style"></select></div>
-   <div class="sel"><span class="cl">Palette</span><select id="pal"></select></div>
-   <div class="palprev" id="palprev"></div>
-   <div class="custom" id="custom"></div>
-   <div class="sel" data-cap="escape"><span class="cl">Modo esterno</span><select id="mode">
-     <option value="smooth">Sfumato continuo</option><option value="equal">Equalizzato</option><option value="neon">Neon (filamenti)</option><option value="stalk">Steli (germogli)</option></select></div>
-   <div class="sel" data-cap="phase"><span class="cl">Fonte colore</span><select id="src">
-     <option value="iter">Iterazioni</option><option value="final">Fase finale</option><option value="stripe">Stripe average</option><option value="mean">Fase media (sperimentale)</option></select></div>
-   <div class="srcbox" id="srcctl" data-cap="phase"></div>
-   <div class="sel" data-cap="escape"><span class="cl">Interno</span><select id="inmode">
-     <option value="flat">Tinta unita</option><option value="tp">Trappola punto</option><option value="tx">Trappola croce</option></select></div>
-   <div class="sel"><span class="cl">Tinta interna</span><input type="color" id="incol" value="#000000"></div>
-   <div id="colctl" style="display:grid;gap:6px"></div>
+  <div class="card collapsed" id="card-c">
+   <h3 class="ch"><button type="button" class="ctog" id="ctog-c" aria-expanded="false" aria-controls="cbody-c"><span>Colore</span></button></h3>
+   <div class="cbody" id="cbody-c">
+    <div class="sel"><span class="cl">Stile pronto</span><select id="style"></select></div>
+    <div class="sel"><span class="cl">Palette</span><select id="pal"></select></div>
+    <div class="palprev" id="palprev"></div>
+    <div class="custom" id="custom"></div>
+    <div class="sel" data-cap="escape"><span class="cl">Modo esterno</span><select id="mode">
+      <option value="smooth">Sfumato continuo</option><option value="equal">Equalizzato</option><option value="neon">Neon (filamenti)</option><option value="stalk">Steli (germogli)</option></select></div>
+    <div class="sel" data-cap="phase"><span class="cl">Fonte colore</span><select id="src">
+      <option value="iter">Iterazioni</option><option value="final">Fase finale</option><option value="stripe">Stripe average</option><option value="mean">Fase media (sperimentale)</option></select></div>
+    <div class="srcbox" id="srcctl" data-cap="phase"></div>
+    <div class="sel" data-cap="escape"><span class="cl">Interno</span><select id="inmode">
+      <option value="flat">Tinta unita</option><option value="tp">Trappola punto</option><option value="tx">Trappola croce</option></select></div>
+    <div class="sel"><span class="cl">Tinta interna</span><input type="color" id="incol" value="#000000"></div>
+    <div id="colctl" style="display:grid;gap:6px"></div>
+   </div>
   </div>
-  <div class="card">
-   <h3>Luce e rilievo</h3>
-   <div id="lightctl" style="display:grid;gap:6px"></div>
-   <p class="note">Il rilievo nasce dal gradiente del campo colore: diventa una superficie illuminata, con riflesso metallico tinto. «Cangiante» agisce sulla pendenza anche a luce spenta (Intensità = 0).</p>
+  <div class="card collapsed" id="card-l">
+   <h3 class="ch"><button type="button" class="ctog" id="ctog-l" aria-expanded="false" aria-controls="cbody-l"><span>Luce e rilievo</span></button></h3>
+   <div class="cbody" id="cbody-l">
+    <div id="lightctl" style="display:grid;gap:6px"></div>
+    <p class="note">Il rilievo nasce dal gradiente del campo colore: diventa una superficie illuminata, con riflesso metallico tinto. «Cangiante» agisce sulla pendenza anche a luce spenta (Intensità = 0).</p>
+   </div>
   </div>
  </div>
 </div>

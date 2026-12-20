@@ -4,6 +4,33 @@
 .shead,#ctlbtn{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 html[data-ui=wide] #tabother{display:none}
+html[data-ui=wide] body{padding-bottom:20px}
+html[data-ui=wide] .head{margin:4px 0 6px}
+html[data-ui=wide] h2{margin:28px 0 10px}
+html[data-ui=wide] .panel>.card.collapsed>.cbody{display:none}
+html[data-ui=wide] .panel>.card.collapsed{padding-bottom:12px}
+html:not([data-ui=wide]) .panel>.card>.cbody{display:grid}
+html[data-ui=wide] #mainbar{flex-wrap:nowrap;align-items:center;gap:6px}
+html[data-ui=wide] #mainbar>.tbtn,html[data-ui=wide] #mainbar>.seg>.tbtn{white-space:nowrap;flex-shrink:0;padding:8px 10px}
+html[data-ui=wide] #mainbar>.seg{flex-shrink:0;gap:4px}
+html[data-ui=wide] #mainbar>#morebtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px}
+.morepanel{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:10px 12px;background:var(--card);border:1px solid var(--rule);border-radius:14px}
+.morepanel[hidden]{display:none!important}
+html:not([data-ui=wide]) #morepanel,html:not([data-ui=wide]) #mainbar>#morebtn{display:none!important}
+@media (min-width:900px) and (max-width:1259px){
+ html[data-ui=wide] .app:not(.full) #reset span{display:none}
+ html[data-ui=wide] .app:not(.full) #reset{padding:8px!important}
+}
+@media (min-width:900px) and (max-width:1139px){
+ html[data-ui=wide] .app:not(.full) #back span,html[data-ui=wide] .app:not(.full) #zoomarea span,html[data-ui=wide] .app:not(.full) #mainbar>.seg .seglab{display:none}
+ html[data-ui=wide] .app:not(.full) #back,html[data-ui=wide] .app:not(.full) #zoomarea{padding:8px!important}
+}
+@media (min-width:900px) and (max-width:979px){
+ html[data-ui=wide] .app:not(.full) #mainbar{gap:4px}
+ html[data-ui=wide] .app:not(.full) #mainbar>.tbtn,html[data-ui=wide] .app:not(.full) #mainbar>.seg>.tbtn{padding:8px 8px}
+ html[data-ui=wide] .app:not(.full) #morebtn span{display:none}
+ html[data-ui=wide] .app:not(.full) #morebtn{padding:8px!important}
+}
 html:not([data-ui=wide]) .kicker,html:not([data-ui=wide]) .updated,html:not([data-ui=wide]) #ptog{display:none}
 html:not([data-ui=wide]) .head{margin:6px 0 4px}
 html:not([data-ui=wide]) .head h1{font-size:20px}

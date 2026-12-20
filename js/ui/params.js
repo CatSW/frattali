@@ -288,6 +288,7 @@ window.addEventListener('keydown',e=>{
  if(VPS.some(v=>v.sel))return;
  if(ctxEl&&ctxEl.style.display!=='none')return;
  const sp=$('sharepanel');if(sp&&sp.style.display!=='none')return;
+ const mp=$('morepanel');if(mp&&!mp.hidden)return;
  INFOS.forEach(i=>i.close());
 },true);
 }

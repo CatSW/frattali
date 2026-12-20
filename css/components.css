@@ -34,7 +34,7 @@
 .ibtn[aria-expanded="true"]{color:var(--ink)}
 .ibtn[aria-expanded="true"] .ii{background:var(--ink);color:var(--ground);border-color:var(--ink)}
 .ibtn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.card>.ibtn{justify-self:start}
+.card>.ibtn,.cbody>.ibtn{justify-self:start}
 .ipan[hidden]{display:none!important}
 .irow{display:flex;align-items:flex-start;gap:8px;margin:6px 0}
 .irow>.ibtn{flex:none;margin:0}

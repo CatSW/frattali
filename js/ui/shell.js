@@ -45,15 +45,55 @@ export function wire_ui_shell(){
  hd.addEventListener('pointercancel',()=>{y0=null;});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&panel.classList.contains('open')&&root.getAttribute('data-ui')!=='wide')openSheet(false);});
  ['pick','profile','profgraf','sharestate','zoomarea'].forEach(id=>{const e=$(id);if(e)e.addEventListener('click',()=>{if(root.getAttribute('data-ui')!=='wide')openSheet(false);});});
- // i pulsanti rari vivono nella barra (wide) o nel tab «Altro» (compact/short): sono gli stessi nodi, con ID e listener intatti
- const MOVE=['frames','grid','profile','profclear','profcenter','profgraf','pick','anim','save','sharestate'];
+ // 2.2.0: Desktop: pannello azioni secondarie (#morepanel) e toggle (#morebtn)
+ const moreBtn=$('morebtn'),morePan=$('morepanel');
+ function setMore(v){
+  v=!!v&&root.getAttribute('data-ui')==='wide';
+  if(morePan)morePan.hidden=!v;
+  if(moreBtn){moreBtn.setAttribute('aria-expanded',v?'true':'false');moreBtn.classList.toggle('on',v);}
+ }
+ if(moreBtn&&morePan){
+  moreBtn.addEventListener('click',()=>setMore(morePan.hidden));
+  document.addEventListener('pointerdown',e=>{
+   if(morePan.hidden)return;
+   if(morePan.contains(e.target)||moreBtn.contains(e.target))return;
+   setMore(false);
+  },true);
+  addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!e.defaultPrevented&&!morePan.hidden&&root.getAttribute('data-ui')==='wide'){
+    const backToBtn=morePan.contains(document.activeElement);
+    setMore(false);
+    if(backToBtn)moreBtn.focus();
+    e.preventDefault();
+   }
+  });
+ }
+ // 2.2.0: Desktop: sezioni collassabili nella .panel (Frattale espansa, Colore e Luce e rilievo collassate)
+ ['f','c','l'].forEach(k=>{
+  const card=$('card-'+k),btn=$('ctog-'+k);
+  if(!card||!btn)return;
+  btn.addEventListener('click',()=>{
+   const exp=btn.getAttribute('aria-expanded')!=='true';
+   btn.setAttribute('aria-expanded',exp?'true':'false');
+   card.classList.toggle('collapsed',!exp);
+  });
+ });
+ // i pulsanti rari vivono nella barra/pannello secondario (wide) o nel tab «Altro» (compact/short): sono gli stessi nodi, con ID e listener intatti
+ const MOVE_BAR=['frames','grid','anim'];
+ const MOVE_SEC=['pick','profile','profclear','profcenter','profgraf','save','ptog','sharestate'];
+ const MOVE_MOBILE=['frames','grid','profile','profclear','profcenter','profgraf','pick','anim','save','sharestate'];
  function applyMode(){
   const wide=root.getAttribute('data-ui')==='wide',ptog=$('ptog');
-  MOVE.forEach(id=>{const e=$(id);if(!e)return;
-   if(wide){if(e.parentNode!==bar)bar.insertBefore(e,id==='sharestate'?cb:ptog);}
-   else if(e.parentNode!==tools)tools.appendChild(e);});
+  if(wide){
+   MOVE_BAR.forEach(id=>{const e=$(id);if(e)bar.insertBefore(e,moreBtn||cb);});
+   if(morePan)MOVE_SEC.forEach(id=>{const e=$(id);if(e)morePan.appendChild(e);});
+  }else{
+   setMore(false);
+   MOVE_MOBILE.forEach(id=>{const e=$(id);if(e&&e.parentNode!==tools)tools.appendChild(e);});
+   if(ptog&&morePan&&ptog.parentNode!==morePan)morePan.appendChild(ptog);
+  }
   if(wide)openSheet(false);
-  else{const a=$('app');if(a&&a.classList.contains('full')){a.classList.remove('full');ptog.textContent='Nascondi pannello';}if(!panel.dataset.tab)setTab('f');}
+  else{const a=$('app');if(a&&a.classList.contains('full')){a.classList.remove('full');if(ptog)ptog.textContent='Nascondi pannello';}if(!panel.dataset.tab)setTab('f');}
   const g=$('guide');
   if(g){const gs=g.querySelector('span');const t=wide?'Guida - Ver. '+APP_VERSION_SHORT:'Guida';if(gs)gs.textContent=t;else g.textContent=t;}
   vi.textContent='Versione '+APP_VERSION+' \u00b7 20 dicembre 2026';
