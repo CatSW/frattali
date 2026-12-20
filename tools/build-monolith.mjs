@@ -9,7 +9,7 @@ let html=R('fractal-explorer.html');
 // 1) CSS: i <link> diventano un unico <style> (stesso ordine = stessa cascata)
 const links=[...html.matchAll(/<link rel="stylesheet" href="(css\/[^"]+)">\r?\n?/g)];
 const css=links.map(m=>R(m[1])).join('');
-html=html.replace(links[0][0],'<style>\n'+css+'\n</style>\n');
+html=html.replace(links[0][0],()=>'<style>\n'+css+'\n</style>\n');
 for(const m of links.slice(1))html=html.replace(m[0],'');
 // 2) guida
 html=html.replace('<div id="guida-mount"></div>',()=>R('fragments/guida.html').replace(/\r?\n$/,''));
@@ -21,14 +21,14 @@ const seen=new Set(),order=[];
 function visit(f){
   if(seen.has(f))return;seen.add(f);
   const t=R(f);
-  for(const m of t.matchAll(/^import (?:[^'"]*?from )?'([^']+)';/gm))visit(path.posix.normalize(path.posix.join(path.posix.dirname(f),m[1])));
+  for(const m of t.matchAll(/^import (?:[^'"]*?from )?['"]([^'"]+)['"];/gm))visit(path.posix.normalize(path.posix.join(path.posix.dirname(f),m[1])));
   order.push(f);
 }
 visit('js/app.js');
 const labJson=JSON.stringify(JSON.parse(R('data/lab.json')));
 const parts=order.map(f=>{
   let t=R(f);
-  t=t.replace(/^import (?:[^'"]*?from )?'[^']+';\n?/gm,'');
+  t=t.replace(/^import (?:[^'"]*?from )?['"][^'"]+['"];\r?\n?/gm,'');
   t=t.replace(/\/\/@begin-src[\s\S]*?\/\/@end-src\n?/,"const SRC=document.getElementById('wsrc').textContent;\n");
   t=t.replace(/\/\/@begin-lab-json[\s\S]*?\/\/@end-lab-json\n?/,'const LABJ='+labJson+';\n');
   t=t.replace(/^export (?=(?:async function|function|class|const|let|var)\b)/gm,'');

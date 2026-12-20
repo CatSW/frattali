@@ -2,7 +2,7 @@
 
 Generato da `tools/api-index.mjs` (non modificare a mano). Versione app: 2.1.1.
 
-Per lavorare su un modulo: allegare il suo file e, di questa pagina, le sezioni dei moduli da cui importa. Le firme sono quelle del codice; il significato e' nei commenti dei singoli moduli.
+Per lavorare su un modulo: allegare il suo file e, di questa pagina, le sezioni dei moduli dei quali importa. Le firme sono quelle del codice; il significato e' nei commenti dei singoli moduli.
 
 ## `js/app.js` — 2.2 KB
 _Avvio: prima le istruzioni a livello superiore dei moduli (nell'ordine originale dello script), poi la sequenza di partenza._
@@ -28,7 +28,7 @@ _Avvio: prima le istruzioni a livello superiore dei moduli (nell'ordine original
 - da `view/profile.js`: `wire_view_profile`
 - da `ui/shell.js`: `wire_ui_shell`
 - da `ui/lab.js`: `wire_ui_lab`
-- da `view/viewport-input.js`: 
+- da `view/viewport-input.js` _(solo effetto)_
 
 ## `js/color/color.js` — 11.8 KB
 _---------- palette ----------_
@@ -523,7 +523,6 @@ _Nomi globali storici: delegano alla vista attiva (draw/updateHud/recolor a tutt
 | `RT.renderPending` | engine/pool.js, ui/params.js |
 | `RT.spaceDown` | view/layout.js, view/viewport-input.js, view/viewport.js |
 | `RT.viewNote` | state/state-io.js, ui/toolbar.js, view/layout.js, view/views.js |
-| `RT.x` | core/core.js |
 | `RT.zoomMode` | ui/toolbar.js, view/layout.js, view/viewport-input.js, view/viewport.js |
 
 ## Chi scrive su `S` (stato globale, `core/core.js`)
