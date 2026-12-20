@@ -12,6 +12,8 @@ from _helper import (
     ROOT,
     Runner,
     canvas_sha,
+    click_secondary,
+    close_more,
     composite_png_bytes,
     img_from_bytes,
     open_page,
@@ -38,7 +40,8 @@ def main():
         # 1. Viaggi: regia, Safe Frame, tappe, undo/redo, fork, preview, playback, letterbox, ?t=
         ctx, pg, errs = open_page(br, f"{app_url}?gpu=0", viewport=(1280, 800))
         wait_done(pg, 1)
-        pg.click("#sharestate")
+        click_secondary(pg, "#sharestate")
+        close_more(pg)
         pg.click("#tabviaggio")
         pg.wait_for_timeout(150)
 

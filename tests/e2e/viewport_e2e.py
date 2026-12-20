@@ -12,6 +12,7 @@ from _helper import (
     ROOT,
     Runner,
     canvas_sha,
+    click_secondary,
     composite_png_bytes,
     differs,
     img_from_bytes,
@@ -137,25 +138,39 @@ def main():
         pg.click("#reset")
         wait_done(pg, 1)
 
-        # 6. Julia dal marker (#pick)
+        # 6. Pannello azioni secondarie (#morebtn/#morepanel) + Julia dal marker (#pick)
+        r.check(
+            "#morebtn chiuso di default su wide e #morepanel nascosto",
+            pg.get_attribute("#morebtn", "aria-expanded") == "false" and pg.is_hidden("#morepanel"),
+        )
+        pg.click("#morebtn")
+        r.check(
+            "#morebtn apre #morepanel con #pick come primo pulsante",
+            pg.get_attribute("#morebtn", "aria-expanded") == "true"
+            and pg.is_visible("#morepanel")
+            and pg.evaluate("() => document.querySelector('#morepanel button')?.id === 'pick'"),
+        )
+        pg.keyboard.press("Escape")
+        r.check("Esc chiude #morepanel", pg.get_attribute("#morebtn", "aria-expanded") == "false" and pg.is_hidden("#morepanel"))
+
         cx, cy = vp_center(pg)
         pg.mouse.click(cx - 25, cy + 15)
         pg.wait_for_timeout(100)
-        pg.click("#pick")
+        click_secondary(pg, "#pick")
         wait_done(pg, 1)
         r.check("#pick con marker attivo passa a Julia", pg.input_value("#fam") == "julia")
         pg.select_option("#fam", "mandel")
         wait_done(pg, 1)
 
-        pg.click("#pick")
+        click_secondary(pg, "#pick")
         r.check("#pick senza marker resta acceso in attesa", pg.get_attribute("#pick", "aria-pressed") == "true")
-        pg.click("#pick")
+        click_secondary(pg, "#pick")
         r.check("secondo clic su #pick annulla attesa", pg.get_attribute("#pick", "aria-pressed") == "false")
-        pg.click("#pick")
+        click_secondary(pg, "#pick")
         cx, cy = vp_center(pg)
         pg.mouse.click(cx + 10, cy - 10)
         wait_done(pg, 1)
-        r.check("clic sulla vista in attesa #pick apre Julia", pg.input_value("#fam") == "julia")
+        r.check("clic sulla vista in attesa #pick apre Julia e chiude #morepanel", pg.input_value("#fam") == "julia" and pg.is_hidden("#morepanel"))
         pg.select_option("#fam", "mandel")
         wait_done(pg, 1)
 
@@ -185,12 +200,55 @@ def main():
         wait_done(pg, 1)
         r.check("#lay1 torna a 1 vista attiva e nasconde #frames", pg.locator("#vgrid .vp").count() == 1 and pg.is_hidden("#frames"))
 
-        # 8. Grid (#grid and key g)
+        # 8. Grid (#grid and key g) + linee di riferimento e ridisegno pan/zoom
+        grid_sample_js = (
+            "() => {"
+            "  const c = document.querySelector('#vgrid .vp.act .vfr');"
+            "  if (!c || !c.width || !c.height) return {gray: 0, clear: 0};"
+            "  const ctx = c.getContext('2d');"
+            "  const x0 = Math.round(c.width * 0.08), y0 = Math.round(c.height * 0.12);"
+            "  const w = Math.max(1, Math.round(c.width * 0.36)), h = Math.max(1, Math.round(c.height * 0.28));"
+            "  const d = ctx.getImageData(x0, y0, w, h).data;"
+            "  let gray = 0, clear = 0;"
+            "  for (let i = 0; i < d.length; i += 4) {"
+            "    const a = d[i + 3];"
+            "    if (a === 0) clear++;"
+            "    else if (a > 0 && a < 170 && d[i] >= 150 && Math.abs(d[i] - d[i + 1]) <= 6 && Math.abs(d[i] - d[i + 2]) <= 6) gray++;"
+            "  }"
+            "  return {gray, clear};"
+            "}"
+        )
         vfr_before = canvas_sha(pg, "#vgrid .vp.act .vfr")
+        samp_off = pg.evaluate(grid_sample_js)
         pg.click("#grid")
         pg.wait_for_timeout(150)
         vfr_grid = canvas_sha(pg, "#vgrid .vp.act .vfr")
-        r.check("#grid attiva overlay assi e tacche", pg.get_attribute("#grid", "aria-pressed") == "true" and vfr_before != vfr_grid)
+        samp_on = pg.evaluate(grid_sample_js)
+        r.check(
+            "#grid disegna assi, tacche e linee di riferimento discrete su overlay",
+            pg.get_attribute("#grid", "aria-pressed") == "true"
+            and vfr_before != vfr_grid
+            and samp_off["gray"] == 0
+            and samp_on["gray"] > 20
+            and samp_on["clear"] > 0,
+            f"off={samp_off}, on={samp_on}",
+        )
+        cx, cy = vp_center(pg)
+        pg.mouse.move(cx, cy)
+        pg.mouse.down(button="right")
+        pg.mouse.move(cx + 55, cy + 35, steps=5)
+        pg.mouse.up(button="right")
+        wait_done(pg, 1)
+        vfr_pan = canvas_sha(pg, "#vgrid .vp.act .vfr")
+        pg.keyboard.press("+")
+        wait_done(pg, 1)
+        vfr_zoom = canvas_sha(pg, "#vgrid .vp.act .vfr")
+        r.check(
+            "griglia dinamica si ridisegna automaticamente su pan e zoom",
+            vfr_pan != vfr_grid and vfr_zoom != vfr_pan,
+        )
+        pg.click("#reset")
+        wait_done(pg, 1)
         pg.keyboard.press("g")
         pg.wait_for_timeout(150)
         vfr_after = canvas_sha(pg, "#vgrid .vp.act .vfr")
@@ -198,7 +256,7 @@ def main():
         r.check("tasto g disattiva la griglia", ap_after == "false" and vfr_before == vfr_after, f"aria={ap_after}, eq={vfr_before == vfr_after}")
 
         # 9. Profile & profpanel
-        pg.click("#profile")
+        click_secondary(pg, "#profile")
         r.check("#profile attiva modalità profilo", pg.get_attribute("#profile", "aria-pressed") == "true")
         cx, cy = vp_center(pg)
         pg.mouse.move(cx - 110, cy - 10)
@@ -227,7 +285,7 @@ def main():
         r.check("#profcsv copia CSV valido", csv_txt.startswith("t,Re,Im,mu,arg,kind,n,mod,de") and len(csv_txt.splitlines()) > 10)
 
         z_before_prof = zoom_val(pg)
-        pg.click("#profcenter")
+        click_secondary(pg, "#profcenter")
         wait_done(pg, 1)
         r.check("#profcenter inquadra il segmento", zoom_val(pg) != z_before_prof)
 
@@ -236,11 +294,11 @@ def main():
 
         pg.click("#profpanelclose")
         r.check("#profpanelclose chiude i grafici", not pg.evaluate("() => document.getElementById('profpanel').classList.contains('open')"))
-        pg.click("#profgraf")
+        click_secondary(pg, "#profgraf")
         pg.wait_for_timeout(150)
         r.check("#profgraf riapre i grafici", pg.evaluate("() => document.getElementById('profpanel').classList.contains('open')"))
 
-        pg.click("#profclear")
+        click_secondary(pg, "#profclear")
         pg.wait_for_timeout(150)
         r.check("#profclear rimuove il segmento e chiude #profpanel", not pg.evaluate("() => document.getElementById('profpanel').classList.contains('open')"))
 

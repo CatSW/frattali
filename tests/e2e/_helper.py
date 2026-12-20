@@ -119,6 +119,43 @@ def wait_done(page, nv=1, timeout_ms=60000):
     return st
 
 
+def open_more(page):
+    if page.locator("#morebtn").count() > 0 and page.is_visible("#morebtn"):
+        is_hidden = page.evaluate("() => !!document.getElementById('morepanel')?.hidden")
+        if is_hidden:
+            page.click("#morebtn")
+            page.wait_for_function("() => !document.getElementById('morepanel')?.hidden", timeout=3000)
+
+
+def close_more(page):
+    if page.locator("#morebtn").count() > 0 and page.is_visible("#morebtn"):
+        is_hidden = page.evaluate("() => !!document.getElementById('morepanel')?.hidden")
+        if not is_hidden:
+            page.click("#morebtn")
+            page.wait_for_function("() => !!document.getElementById('morepanel')?.hidden", timeout=3000)
+
+
+def click_secondary(page, selector):
+    open_more(page)
+    page.click(selector)
+
+
+def fp_match(png_a, png_b, tol_cell=24, tol_mean=6.0):
+    ia = img_from_bytes(png_a).convert("L")
+    ib = img_from_bytes(png_b).convert("L")
+    ratio = min(ia.width / ia.height, ib.width / ib.height)
+
+    def crop_luma(im):
+        cw = max(1, round(im.height * ratio))
+        x0 = max(0, (im.width - cw) // 2)
+        return list(im.crop((x0, 0, x0 + cw, im.height)).resize((16, 16), Image.BOX).tobytes())
+
+    ba, bb = crop_luma(ia), crop_luma(ib)
+    dc = max(abs(x - y) for x, y in zip(ba, bb))
+    dm = abs(sum(ba) - sum(bb)) / len(ba)
+    return dc <= tol_cell and dm <= tol_mean, f"cell={dc}, mean={dm:.2f}"
+
+
 def vp_center(page, vp_index=None):
     sel = f"#vp{vp_index}" if vp_index is not None else "#vgrid .vp.act"
     loc = page.locator(sel)

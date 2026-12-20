@@ -10,6 +10,7 @@ from _helper import (
     CHROME_ARGS,
     ROOT,
     Runner,
+    click_secondary,
     composite_png_bytes,
     differs,
     img_from_bytes,
@@ -35,12 +36,79 @@ def main():
         ctx, pg, errs = open_page(br, url, viewport=(1280, 800))
         wait_done(pg, 1)
 
-        # 1. Wide mode check + #ptog
+        # 1. Wide mode: header (#share/#guide), above-the-fold, single-row #mainbar, infopanel, #morepanel/#ptog, collapsible cards
         r.check("desktop 1280x800 ha data-ui=wide", pg.get_attribute("html", "data-ui") == "wide")
-        pg.click("#ptog")
-        r.check("#ptog nasconde e poi mostra il pannello", pg.evaluate("() => document.getElementById('app').classList.contains('full')") and "Mostra" in pg.inner_text("#ptog"))
-        pg.click("#ptog")
+        hdr_wide = pg.evaluate(
+            "() => ['#share', '#guide'].every(s => {"
+            "  const el = document.querySelector(s);"
+            "  const svg = el && el.querySelector('svg');"
+            "  const sp = el && el.querySelector('span');"
+            "  if (!el || !svg || !sp) return false;"
+            "  const sr = svg.getBoundingClientRect(), tr = sp.getBoundingClientRect();"
+            "  return sr.width > 0 && sr.height > 0 && tr.width > 0 && sp.textContent.trim().length > 0;"
+            "})"
+        )
+        r.check("wide header #share e #guide mostrano icona SVG e label", hdr_wide)
+
+        wide_layout = pg.evaluate(
+            "() => {"
+            "  const bar = document.getElementById('mainbar');"
+            "  const st = document.getElementById('stage');"
+            "  const lg = document.getElementById('legend');"
+            "  const ys = [...bar.children].filter(e => !e.hidden && getComputedStyle(e).display !== 'none')"
+            "    .map(e => { const b = e.getBoundingClientRect(); return b.top + b.height / 2; });"
+            "  const oneRow = ys.length > 0 && (Math.max(...ys) - Math.min(...ys)) <= 8;"
+            "  return {"
+            "    noXOverflow: document.documentElement.scrollWidth <= innerWidth,"
+            "    barVisible: bar.getBoundingClientRect().bottom <= innerHeight,"
+            "    stageOk: st.getBoundingClientRect().height >= 300,"
+            "    legendVisible: lg.getBoundingClientRect().height > 0,"
+            "    oneRow,"
+            "    barNoScroll: bar.scrollWidth <= bar.clientWidth + 1"
+            "  };"
+            "}"
+        )
+        r.check("wide above-the-fold e toolbar #mainbar su una sola riga", all(wide_layout.values()), str(wide_layout))
+
+        wide_info = pg.evaluate(
+            "() => {"
+            "  const ir = document.getElementById('info-intro-row');"
+            "  const inf = document.getElementById('infopanel');"
+            "  const btn = document.getElementById('info-info');"
+            "  const lede = inf && inf.querySelector('.lede');"
+            "  return !!(ir && getComputedStyle(ir).display === 'none' && lede && btn && btn.getAttribute('aria-expanded') === 'true');"
+            "}"
+        )
+        r.check("wide didascalie accorpate in #infopanel espanso di default", wide_info)
+
+        click_secondary(pg, "#ptog")
+        r.check("#ptog (in #morepanel) nasconde il pannello", pg.evaluate("() => document.getElementById('app').classList.contains('full')") and "Mostra" in pg.inner_text("#ptog"))
+        click_secondary(pg, "#ptog")
         r.check("#ptog ripristina il pannello", not pg.evaluate("() => document.getElementById('app').classList.contains('full')") and "Nascondi" in pg.inner_text("#ptog"))
+        pg.keyboard.press("Escape")
+        r.check("Esc chiude #morepanel dopo l'uso", pg.is_hidden("#morepanel"))
+
+        r.check(
+            "wide sezioni .panel: Frattale aperta, Colore e Luce e rilievo chiuse di default",
+            pg.get_attribute("#ctog-f", "aria-expanded") == "true"
+            and pg.is_visible("#cbody-f")
+            and pg.get_attribute("#ctog-c", "aria-expanded") == "false"
+            and pg.is_hidden("#cbody-c")
+            and pg.get_attribute("#ctog-l", "aria-expanded") == "false"
+            and pg.is_hidden("#cbody-l"),
+        )
+        pg.click("#ctog-f")
+        ok_f_col = pg.get_attribute("#ctog-f", "aria-expanded") == "false" and pg.is_hidden("#cbody-f")
+        pg.click("#ctog-f")
+        ok_f_exp = pg.get_attribute("#ctog-f", "aria-expanded") == "true" and pg.is_visible("#cbody-f")
+        pg.click("#ctog-c")
+        pg.click("#ctog-l")
+        r.check(
+            "toggle collassabili di .panel aprono e chiudono le sezioni",
+            ok_f_col and ok_f_exp
+            and pg.get_attribute("#ctog-c", "aria-expanded") == "true" and pg.is_visible("#cbody-c")
+            and pg.get_attribute("#ctog-l", "aria-expanded") == "true" and pg.is_visible("#cbody-l"),
+        )
 
         # 2. Families & dynamic params + preset description
         fams = pg.evaluate("() => [...document.querySelectorAll('#fam option')].map(o => o.value)")
@@ -141,16 +209,89 @@ def main():
         wait_done(pg, 1)
         pg.wait_for_function("() => document.getElementById('profpanel').classList.contains('open')", timeout=8000)
         r.check("pulsante lab Profilo apre mandel con segmento e grafici", pg.input_value("#fam") == "mandel" and pg.evaluate("() => document.getElementById('profpanel').classList.contains('open')"))
-        pg.click("#profclear")
+        click_secondary(pg, "#profclear")
 
         all_errs = list(errs)
         ctx.close()
+
+        # 5b. Viewport 4K (3840x2160) con guida chiusa: nessun scroll verticale inutile
+        ctx_4k, pg_4k, errs_4k = open_page(br, url, viewport=(3840, 2160))
+        wait_done(pg_4k, 1)
+        m4k = pg_4k.evaluate(
+            "() => ({"
+            "  ui: document.documentElement.getAttribute('data-ui'),"
+            "  stageH: Math.round(document.getElementById('stage').getBoundingClientRect().height),"
+            "  barBottom: Math.round(document.getElementById('mainbar').getBoundingClientRect().bottom),"
+            "  scrollW: document.documentElement.scrollWidth,"
+            "  innerW: innerWidth,"
+            "  scrollH: document.documentElement.scrollHeight,"
+            "  innerH: innerHeight"
+            "})"
+        )
+        r.check(
+            "viewport 4K 3840x2160 senza scroll inutile con guida chiusa",
+            m4k["ui"] == "wide"
+            and m4k["stageH"] <= 1150
+            and m4k["barBottom"] <= m4k["innerH"]
+            and m4k["scrollW"] <= m4k["innerW"]
+            and m4k["scrollH"] <= m4k["innerH"],
+            str(m4k),
+        )
+        all_errs.extend(errs_4k)
+        ctx_4k.close()
 
         # 6. Responsive: compact (600x900 touch, <700px -> max 3 views)
         ctx_c, pg_c, errs_c = open_page(br, url, viewport=(600, 900), touch=True)
         wait_done(pg_c, 1)
         r.check("compact 600x900 ha data-ui=compact e #ctlbtn visibile",
                 pg_c.get_attribute("html", "data-ui") == "compact" and pg_c.is_visible("#ctlbtn"))
+        hdr_compact = pg_c.evaluate(
+            "() => ['#share', '#guide'].every(s => {"
+            "  const el = document.querySelector(s);"
+            "  const svg = el && el.querySelector('svg');"
+            "  const sp = el && el.querySelector('span');"
+            "  if (!el || !svg || !sp) return false;"
+            "  const sr = svg.getBoundingClientRect(), tr = sp.getBoundingClientRect();"
+            "  return sr.width > 0 && sr.height > 0 && tr.width > 0 && sp.textContent.trim().length > 0;"
+            "})"
+        )
+        r.check("compact header #share e #guide mostrano icona SVG e label", hdr_compact)
+        r.check(
+            "compact #legend visibile di default senza pulsante (i)",
+            pg_c.is_visible("#legend")
+            and pg_c.is_visible("#lgbar")
+            and pg_c.locator("#legend .ibtn").count() == 0,
+        )
+        intro_h0 = pg_c.evaluate("() => document.querySelector('#info-intro-row .ipan').getBoundingClientRect().height")
+        intro_clip = pg_c.evaluate(
+            "() => {"
+            "  const r = document.getElementById('info-intro-row');"
+            "  const p = r && r.querySelector('.ipan');"
+            "  const v = document.querySelector('.lede-ver');"
+            "  return !!(r && !r.classList.contains('open') && p && p.scrollHeight > p.clientHeight && v && v.getBoundingClientRect().width > 0);"
+            "}"
+        )
+        pg_c.click("#info-intro")
+        intro_h1 = pg_c.evaluate("() => document.querySelector('#info-intro-row .ipan').getBoundingClientRect().height")
+        intro_open = pg_c.get_attribute("#info-intro", "aria-expanded") == "true" and pg_c.evaluate("() => document.getElementById('info-intro-row').classList.contains('open')")
+        pg_c.click("#info-intro")
+        intro_closed = pg_c.get_attribute("#info-intro", "aria-expanded") == "false"
+        r.check(
+            "compact anteprima a 2 righe ed espansione didascalia intro",
+            intro_clip and intro_open and intro_h1 > intro_h0 and intro_closed,
+            f"h0={intro_h0:.1f}, h1={intro_h1:.1f}",
+        )
+        info_h0 = pg_c.evaluate("() => document.querySelector('#info-info-row .ipan').getBoundingClientRect().height")
+        info_closed0 = pg_c.get_attribute("#info-info", "aria-expanded") == "false"
+        pg_c.click("#info-info")
+        info_h1 = pg_c.evaluate("() => document.querySelector('#info-info-row .ipan').getBoundingClientRect().height")
+        info_open = pg_c.get_attribute("#info-info", "aria-expanded") == "true" and pg_c.evaluate("() => document.getElementById('info-info-row').classList.contains('open')")
+        pg_c.click("#info-info")
+        r.check(
+            "compact anteprima ed espansione didascalia #infopanel",
+            info_closed0 and info_open and info_h1 > info_h0 and pg_c.get_attribute("#info-info", "aria-expanded") == "false",
+            f"h0={info_h0:.1f}, h1={info_h1:.1f}",
+        )
         r.check("compact <700px mostra max 3 viste su #lay4 e nessun overflow orizzontale",
                 pg_c.inner_text("#lay4") == "3" and pg_c.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
         pg_c.click("#ctlbtn")

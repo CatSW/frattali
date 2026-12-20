@@ -13,7 +13,10 @@ from _helper import (
     ROOT,
     Runner,
     b64u,
+    click_secondary,
+    close_more,
     composite_png_bytes,
+    fp_match,
     open_page,
     serve,
     sync_playwright,
@@ -24,7 +27,8 @@ from _helper import (
 
 def open_share(page):
     if not page.evaluate("() => document.getElementById('sharepanel').style.display !== 'none'"):
-        page.click("#sharestate")
+        click_secondary(page, "#sharestate")
+        close_more(page)
         page.wait_for_function("() => document.getElementById('sharepanel').style.display !== 'none'", timeout=3000)
 
 
@@ -109,6 +113,7 @@ def main():
         ctx, pg, errs = open_page(br, f"{app_url}?gpu=0")
         wait_done(pg, 1)
         apply_state_json(pg, rich_state, nv=2)
+        h_apply = [hashlib.sha256(composite_png_bytes(pg, i)).hexdigest() for i in range(2)]
         st1 = get_exported_state(pg)
         r.check("roundtrip JSON preserva layout=2, active=1, grid, src=stripe, alpha, stripeS, profile",
                 st1.get("layout") == "2" and st1.get("active") == 1 and st1.get("grid") is True
@@ -121,12 +126,18 @@ def main():
         ctx_a, pg_a, errs_a = open_page(br, s_url_app)
         wait_done(pg_a, 2)
         exp_a = get_exported_state(pg_a)
-        h_a = [hashlib.sha256(composite_png_bytes(pg_a, i)).hexdigest() for i in range(2)]
+        png_a = [composite_png_bytes(pg_a, i) for i in range(2)]
+        h_a = [hashlib.sha256(p).hexdigest() for p in png_a]
         ctx_b, pg_b, errs_b = open_page(br, s_url_base)
         wait_done(pg_b, 2)
         exp_b = get_exported_state(pg_b)
-        h_b = [hashlib.sha256(composite_png_bytes(pg_b, i)).hexdigest() for i in range(2)]
-        r.check("?s= stato ricco: export e canvas 2 viste identici alla baseline", exp_a == exp_b and h_a == h_b, f"h_eq={h_a == h_b}")
+        png_b = [composite_png_bytes(pg_b, i) for i in range(2)]
+        fp_ok = [fp_match(pa, pb) for pa, pb in zip(png_a, png_b)]
+        r.check(
+            "?s= stato ricco: export uguale alla baseline, canvas identico a applyState e impronta coerente",
+            exp_a == exp_b and h_a == h_apply and all(ok for ok, _ in fp_ok),
+            f"h_app={h_a == h_apply}, fp={[d for _, d in fp_ok]}",
+        )
         all_errors.extend(errs_a + errs_b)
         ctx_a.close()
         ctx_b.close()
@@ -185,7 +196,7 @@ def main():
         ctx_a, pg_a, errs_a = open_page(br, f"{app_url}?gpu=0&s={b64u(nw_state)}")
         wait_done(pg_a, 1)
         st_nw = get_exported_state(pg_a)
-        h_nw_a = hashlib.sha256(composite_png_bytes(pg_a, 0)).hexdigest()
+        png_nw_a = composite_png_bytes(pg_a, 0)
         nb = st_nw.get("newton", {})
         r.check(
             "override Newton applicati, clampati e esportati",
@@ -211,10 +222,11 @@ def main():
 
         ctx_b, pg_b, errs_b = open_page(br, f"{base_url}?gpu=0&s={b64u(nw_state)}")
         wait_done(pg_b, 1)
+        nw_fp_ok, nw_fp_det = fp_match(png_nw_a, composite_png_bytes(pg_b, 0))
         r.check(
-            "override Newton identico alla baseline (stato e canvas)",
-            get_exported_state(pg_b) == st_nw
-            and h_nw_a == hashlib.sha256(composite_png_bytes(pg_b, 0)).hexdigest(),
+            "override Newton coerente con la baseline (stato e impronta canvas)",
+            get_exported_state(pg_b) == st_nw and nw_fp_ok,
+            nw_fp_det,
         )
         all_errors.extend(errs_a + errs_b)
         ctx_a.close()

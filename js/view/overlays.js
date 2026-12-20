@@ -165,6 +165,31 @@ function drawGrid(M,ctx,W,H){
     }
    }
   }
+  // 2.2.0: linee di riferimento sottili allineate alle tacche lungo [0,W]x[0,H] (compatibile con rot!=0, soglia minima di spaziatura LOD)
+  const stepPx=step*H/view.span;
+  if(W>=48&&H>=48&&isFinite(stepPx)&&stepPx>=24){
+   ctx.save();
+   ctx.strokeStyle='rgba(200,200,200,.35)';ctx.lineWidth=1;ctx.lineCap='butt';ctx.setLineDash([4,4]);
+   ctx.beginPath();
+   for(let i=0;i<axs.length;i++){
+    const a=axs[i],otherSeg=axs[1-i].seg;
+    if(a.tk.length>200)continue;
+    let prev=null,crowded=false;
+    for(const t of a.tk){
+     if(prev&&Math.abs((t.x-prev.x)*a.d[0]+(t.y-prev.y)*a.d[1])<20){crowded=true;break;}
+     prev=t;
+    }
+    if(crowded)continue;
+    for(const t of a.tk){
+     if(t.k===0&&otherSeg)continue;
+     const sg=gridClipT(t.x,t.y,a.n[0],a.n[1],W,H);if(!sg)continue;
+     ctx.moveTo(t.x+a.n[0]*sg[0],t.y+a.n[1]*sg[0]);
+     ctx.lineTo(t.x+a.n[0]*sg[1],t.y+a.n[1]*sg[1]);
+    }
+   }
+   ctx.stroke();
+   ctx.restore();
+  }
   for(const a of axs)if(a.seg)gridLine(ctx,O[0]+a.d[0]*a.seg[0],O[1]+a.d[1]*a.seg[0],O[0]+a.d[0]*a.seg[1],O[1]+a.d[1]*a.seg[1]);
   for(const a of axs)for(const t of a.tk)gridLine(ctx,t.x-a.n[0]*4,t.y-a.n[1]*4,t.x+a.n[0]*4,t.y+a.n[1]*4);
   const ov=O[0]>=0&&O[0]<=W&&O[1]>=0&&O[1]<=H;
