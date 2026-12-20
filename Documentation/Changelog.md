@@ -5,7 +5,7 @@ author: IK0VCK
 type: changelog
 product: fractal-explorer
 license: MIT
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 # Changelog — Esploratore di Frattali
 
@@ -15,6 +15,23 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), ver
 - `1.x.0` = incrementi funzionali successivi (una release per ogni blocco di lavoro concluso).
 
 Le date sono nel formato `AAAA-MM-GG`.
+
+## 2.1.1 · 2026-12-20 · Consolidamento modulare, suite di test e documentazione
+
+### Aggiunto
+- Controlli statici di integrità dei moduli, regole di strato e coerenza case-sensitive (`tools/check-modules.mjs`, `tools/check-deps.py`).
+- Suite di 34 unit test Node senza dipendenze esterne (`tests/unit/*.test.mjs` con ambiente minimo `tests/unit/_env.mjs`) su `bigfix`, `viewmath`, `core`, `families`, `palettes`, `version`, `trip`, `color` e `state-io`.
+- Suite E2E Playwright Python (`tests/e2e/_helper.py`, `persist_e2e.py`, `viewport_e2e.py`, `ui_e2e.py`, `trip_gpu_e2e.py`: 126 verifiche su persistenza `?s=`/`?t=`/JSON/Newton, viewport/layout/profilo, interfaccia/famiglie/layout adattivi/laboratorio, Viaggi/Safe Frame e parità CPU/GPU).
+- Golden test browser Playwright (`tools/capture_golden.py`, `tests/golden/browser-golden.json`) per verificare l'assenza di regressioni su stati CPU/GPU, viaggi, layout adattivi e parità tra `fractal-explorer.html` e il monolite `dist/esploratore-frattali.html`.
+
+### Modificato
+- `tools/api-index.mjs` reso eseguibile senza dipendenze npm esterne (rimossa la necessità di `espree`); allineati `docs/API.md` e `docs/CONTRACT.md` a `fractal-explorer.html`, ai link `?s=`/`?t=`/`?gpu=0`, agli strumenti e alle suite di test correnti.
+- Aggiornati `Documentation/Manuale_Esploratore_Frattali.md`, `Documentation/Guida_Rapida_Esploratore_Frattali.md` e `Readme.md` alla versione `2.1.1` includendo UI adattiva, Viaggi, editor delle tappe, Regia/Safe Frame/letterbox, architettura modulare, build offline e comandi di verifica.
+
+### Corretto
+- `index.html`: corretto il reindirizzamento verso `./fractal-explorer.html` (in precedenza puntava a `./fractal-explore.html`).
+- `fractal-explorer.html`: aggiornata l'etichetta della guida a `Guida - Ver. 2.1.1`.
+- `tools/check-modules.mjs`, `tools/build-monolith.mjs` e `tests/browser/lib.mjs`: allineati al punto di ingresso canonico `fractal-explorer.html` e alla generazione sicura di `dist/esploratore-frattali.html`; verificata la parità CSS/DOM/rendering rispetto alla versione monolitica precedente.
 
 ## 2.1.1 · 2026-12-19 · Struttura modulare (acquisizione)
 

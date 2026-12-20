@@ -1,11 +1,11 @@
 ---
 title: Esploratore di Frattali
-copyright: © 2026 Stefano Vesco (IK0VCK) - CatSW. All rights reserved.
+copyright: "© 2026 Stefano Vesco (IK0VCK) - CatSW. All rights reserved."
 author: IK0VCK
 product: fractal-explorer
 type: root-readme
-version: 1.1
-updated: 2026-12-19
+version: 2.1.1
+updated: 2026-12-20
 ---
 # [Esploratore di Frattali](https://catsw.github.io/frattali/fractal-explorer.html) <img src="Documentation/CatSW.png" width=30 />
 
@@ -19,19 +19,21 @@ updated: 2026-12-19
 
 ## Installazione
 
-**Non è necessario scaricare od installare nessun file** per usare questo esploratore di funzioni perchè è pubblicato tramite Github Pages.
-Sfruttando Github Pages è anche possibile usare il link html comprendente le info inserite nel link per condividere un polinomio con un amico,
-basta cliccare sul pulsante di condivisione a lato del tasto Readme e ad esempio mandarglelo via whats up o altro sistema.
+**Non è necessario scaricare od installare nessun file** per usare questo esploratore di frattali, perché è pubblicato tramite GitHub Pages all'indirizzo canonico `fractal-explorer.html` (`index.html` effettua il reindirizzamento automatico verso `./fractal-explorer.html`).
+Puoi condividere facilmente un'esplorazione (stato `?s=...`) o un percorso animato (viaggio `?t=...`) premendo **Condividi** oppure **Copia link viaggio** nella scheda *Viaggio* (il vecchio formato `#v=` non è utilizzato). Per diagnostica è supportato anche `?gpu=0` per forzare la colorazione CPU.
 
 ### Uso offline
 
-Se si vuole usarlo offline, è sufficiente scaricare il singolo file `fractal-explorer.html`.
-Puoi anche mandarlo via email sul tuo cellulare come allegato e scaricarlo ad esempio in Download per poterlo eseguire da tale folder.
-In modalità offline non si possono usare i link html per aprire il laboratorio su un esempio, ma si può comunque salvare la versione json dei dati per poterli ricaricare anche quando si è offline.
+Dalla versione `2.1.1` l'applicazione è suddivisa in moduli ES e carica via `fetch` il frammento guida (`fragments/guida.html`), gli esperimenti (`data/lab.json`) e il motore (`js/engine/`): la versione modulare richiede quindi un server HTTP.
+Per l'uso completamente offline tramite doppio clic (`file://`), generare il singolo file autonomo `dist/esploratore-frattali.html` con:
+
+    node tools/build-monolith.mjs
+
+Il file generato include tutti gli stili, la guida, i dati e i moduli in un unico HTML autonomo (in modalità `file://` restano comunque disponibili importazione ed esportazione JSON di stati e viaggi).
 
 ## Architettura modulare e sviluppo locale
 
-Applicazione didattica in italiano, offline, senza dipendenze, pubblicabile su GitHub Pages. Dalla 2.1.1 il codice è diviso in moduli ES (nessun bundler a runtime).
+Applicazione didattica in italiano, senza dipendenze a runtime, pubblicabile su GitHub Pages. Dalla 2.1.1 il codice è diviso in moduli ES (nessun bundler a runtime).
 
 ### Provare in locale
 
@@ -75,21 +77,28 @@ poi aprire `http://localhost:8000/fractal-explorer.html` e, dopo ogni modifica, 
 | `js/app.js` | 2.2 KB | avvio: richiama le `wire_*` nell'ordine originale, poi la sequenza di partenza |
 | `js/main.js` | 0.3 KB | ingresso: inserisce il frammento guida, poi carica `app.js` |
 | `fractal-explorer.html` | 17.5 KB | guscio dell'applicazione: markup dei pannelli, script iniziale della modalità UI, `<script type=module>` |
+| `index.html` | 0.3 KB | reindirizzamento verso `./fractal-explorer.html` |
 | `css/*.css` | 23.8 KB | `base`, `components`, `responsive` (UI adattiva 1.17.0), `trip`: tagli contigui, l'ordine dei `<link>` è la cascata |
 | `fragments/guida.html` | 14.8 KB | guida didattica, inserita all'avvio da `js/main.js` |
 | `data/lab.json` | 8.4 KB | esperimenti del laboratorio |
 | `docs/CONTRACT.md` | | regole di architettura (leggere prima di toccare i moduli) |
 | `docs/API.md` | | indice generato: export, import, chi scrive `S`/`RT` |
-| `tools/` | | `check-modules.mjs`, `build-monolith.mjs`, `api-index.mjs` |
-| `tests/` | | golden Node (`golden-engine.mjs`, `golden-trip.mjs`) e confronto nel browser (`tests/browser/`) |
+| `tools/` | | `check-modules.mjs`, `check-deps.py`, `build-monolith.mjs`, `api-index.mjs`, `capture_golden.py` |
+| `tests/` | | unit (`tests/unit/`), golden Node (`golden-engine.mjs`, `golden-trip.mjs`), E2E Playwright (`tests/e2e/`), golden browser (`tests/golden/`) e harness Puppeteer legacy (`tests/browser/`) |
 
-### Strumenti (Node >= 18)
+### Strumenti e suite di test
 
-- `node tools/check-modules.mjs`: collega davvero i moduli (senza eseguirli), controlla gli strati e la coerenza della versione.
-- `node tests/golden-engine.mjs` e `node tests/golden-trip.mjs`: non regressione del motore e del modello Viaggi (`--update` solo per cambiamenti voluti).
-- `node tools/build-monolith.mjs [uscita.html]`: rigenera un unico HTML (archivio, uso offline con doppio clic; di default in `dist/`).
-- `node tools/api-index.mjs`: rigenera `docs/API.md` (richiede `npm i --no-save espree`); con `--pack <moduli>` stampa solo le interfacce importate da quei moduli.
-- `tests/browser/compare.mjs`: confronta due versioni nel browser (canvas, stato, errori di console). Richiede `npm i` in quella cartella e Chrome/Edge.
+Richiede Node >= 18 per gli strumenti JS; Python 3 e Playwright (Chromium) per i test E2E e i golden browser.
+
+- `node tools/check-modules.mjs`: verifica statica dei moduli ESM (`vm.SourceTextModule`), catena di avvio (`index.html` -> `fractal-explorer.html` -> `js/main.js`), regole di strato/cicli, coerenza della versione, motore concatenato e case-sensitivity via `git ls-files`.
+- `python tools/check-deps.py`: verifica strutturale e case-sensitivity equivalente in Python.
+- `node tools/build-monolith.mjs [uscita.html]`: rigenera il singolo HTML autonomo offline eseguibile via `file://` (di default `dist/esploratore-frattali.html`).
+- `node tools/api-index.mjs`: rigenera `docs/API.md` senza dipendenze npm esterne; con `--pack <moduli...>` estrae le sole interfacce importate dai moduli indicati.
+- `node --test tests/unit/*.test.mjs`: esegue i 34 unit test Node (con mock minimo in `tests/unit/_env.mjs`) su `bigfix`, `viewmath`, `core`, `families`, `palettes`, `version`, `trip`, `color` e `state-io`.
+- `node tests/golden-engine.mjs` e `node tests/golden-trip.mjs`: test di non regressione del motore (34 scenari worker contro `tests/golden/engine.json`) e del modello Viaggi (5 viaggi contro `tests/golden/trip.json`); usare `--update` solo per aggiornamenti intenzionali.
+- `python tests/e2e/persist_e2e.py`, `viewport_e2e.py`, `ui_e2e.py`, `trip_gpu_e2e.py`: suite E2E Playwright Python (126 verifiche complessive su persistenza `?s=`/`?t=`/JSON/Newton, viewport/layout/profilo, UI/famiglie/layout adattivi/laboratorio, Viaggi/Safe Frame/parità CPU-GPU).
+- `python tools/capture_golden.py --check-all`: verifica i golden browser Playwright (CPU, GPU, viaggi, layout adattivi) e la parità tra `fractal-explorer.html` e `dist/esploratore-frattali.html`.
+- `tests/browser/compare.mjs`: harness Puppeteer legacy per confronti diretti nel browser tra due versioni (richiede `npm i` in `tests/browser/` e Chrome/Edge).
 
 ### Pubblicare su GitHub Pages
 

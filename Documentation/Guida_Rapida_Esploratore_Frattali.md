@@ -5,7 +5,7 @@ author: IK0VCK
 type: guide
 product: fractal-explorer
 license: MIT
-updated: 2026-11-26
+updated: 2026-12-20
 ---
 # Esploratore di Frattali — Guida Rapida
 
@@ -27,7 +27,8 @@ updated: 2026-11-26
 - **Confrontare più inquadrature insieme:** puoi affiancare fino a **4 viste** contemporanee sullo stesso frattale, visualizzando su ciascuna i riquadri delle altre per orientarti sempre.
 - **Misurare e analizzare:** puoi leggere i dati matematici punto per punto con il cursore o un **marker**, tracciare un **profilo sezionale** lungo un segmento e ispezionarne i grafici.
 - **Dipingere e illuminare i frattali:** hai a disposizione palette percettivamente uniformi, modi di colorazione basati sulla fase o sulla distanza dai filamenti, effetti di luce 3D e rilievo calcolati in tempo reale con accelerazione grafica WebGL2.
-- **Condividere e sperimentare:** puoi copiare un link che racchiude esattamente la tua esplorazione, salvare immagini PNG, esportare lo stato in JSON o seguire gli esperimenti guidati nella **Guida didattica** in fondo alla pagina.
+- **Creare Viaggi animati e Regia:** dalla scheda **Viaggio** (dentro **Esporta JSON**) puoi collegare più inquadrature con tappe, timeline, anteprima del percorso, **Mirino (Safe Frame)** e riproduzione in *letterbox*, condividendo l'intero percorso con un link `?t=...`.
+- **Condividere e sperimentare:** puoi copiare un link `?s=...` che racchiude esattamente la tua esplorazione, salvare immagini PNG, esportare lo stato in JSON o seguire gli esperimenti guidati nella **Guida didattica** in fondo alla pagina.
 
 ---
 
@@ -35,7 +36,7 @@ updated: 2026-11-26
 All'apertura l'app mostra l'insieme di **Mandelbrot** nella sua vista intera:
 - La **regione nera centrale** racchiude i punti che non sfuggono mai all'infinito durante il calcolo.
 - Le **fasce colorate** intorno al bordo mostrano quanto velocemente i punti esterni si allontanano.
-- In alto trovi l'intestazione con il pulsante **Condividi** (copia il link diretto alla vista corrente) e il collegamento alla **Guida - Ver. 1.17.0**.
+- In alto trovi l'intestazione con il pulsante **Condividi** (copia il link diretto alla vista corrente) e il collegamento alla **Guida - Ver. 2.1.1**.
 - L'interfaccia si adatta automaticamente allo schermo: su computer hai il pannello dei controlli fisso di fianco alle viste; su smartphone in verticale i controlli si aprono dal basso; su schermi orizzontali bassi si aprono di lato.
 
 ---
@@ -49,12 +50,13 @@ All'apertura l'app mostra l'insieme di **Mandelbrot** nella sua vista intera:
 
 ---
 
-## 4. Tre idee da provare subito
+## 4. Quattro idee da provare subito
 1. **Dal Mandelbrot al suo «gemello» Julia:** piazza un marker vicino al bordo frastagliato del Mandelbrot, poi premi **Julia dal marker**. L'app passerà alla famiglia *Julia* generata proprio dalle coordinate del punto che hai scelto.
 2. **Dare profondità 3D al frattale:** apri la scheda **Colore**, prova un **Modo esterno** come *Neon (filamenti)* o *Steli (germogli)*, poi apri **Luce e rilievo** e alza i cursori di **Luce** e **Rilievo** per trasformare il frattale in una superficie scolpita.
 3. **Aprire due viste collegate:** imposta **Viste** su `2`, attiva **Cornici** e ingrandisci un dettaglio su una delle due viste. Vedrai comparire sull'altra vista il riquadro che indica dove ti trovi.
+4. **Creare un viaggio animato:** apri **Esporta JSON**, seleziona la scheda **Viaggio**, premi **Aggiungi tappa da qui**, poi zooma su un dettaglio e aggiungi una seconda tappa. Attiva **Anteprima percorso** e premi **▶** per vedere l'animazione, oppure prova il **Mirino** nel pannello **Regia**.
 
 ---
 
 ## Per saperne di più
-Per la spiegazione completa di tutti i comandi, delle 15 famiglie, del profilo sezionale, dello zoom profondo e dei termini matematici e grafici usati nell'app, consulta il **`Manuale.md`** (oppure il [`Readme.md`](https://github.com/IK0VCK/fractal-explorer/blob/main/Readme.md) del progetto).
+Per la spiegazione completa di tutti i comandi, delle 15 famiglie, del profilo sezionale, dello zoom profondo, dei Viaggi e dell'uso offline, consulta il [Manuale completo](Manuale_Esploratore_Frattali.md) (oppure il [`Readme.md`](../Readme.md) del progetto).

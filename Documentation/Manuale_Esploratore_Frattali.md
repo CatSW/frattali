@@ -5,12 +5,12 @@ author: IK0VCK
 type: manual
 product: fractal-explorer
 license: MIT
-updated: 2026-11-26
+updated: 2026-12-20
 ---
 # Manuale — Esploratore di Frattali
 
 - code name: **fractal-explorer**
-- versione documentata: **1.17.0**
+- versione documentata: **2.1.1**
 
 Questo manuale spiega nel dettaglio come utilizzare **Esploratore di Frattali** (`fractal-explorer`), illustrando ogni comando dell'interfaccia e chiarendo in modo semplice i concetti matematici e grafici che regolano le immagini generate.
 
@@ -26,8 +26,9 @@ Questo manuale spiega nel dettaglio come utilizzare **Esploratore di Frattali** 
 7. [Il pannello Luce e rilievo](#7-il-pannello-luce-e-rilievo)
 8. [Analisi avanzata: cursore, griglia e profilo sezionale](#8-analisi-avanzata-cursore-griglia-e-profilo-sezionale)
 9. [Zoom profondo (precisione estesa e perturbazione)](#9-zoom-profondo-precisione-estesa-e-perturbazione)
-10. [Motore di calcolo, scheda grafica (WebGL2) e condivisione](#10-motore-di-calcolo-scheda-grafica-webgl2-e-condivisione)
-11. [Guida didattica integrata](#11-guida-didattica-integrata)
+10. [Motore di calcolo, scheda grafica (WebGL2), condivisione e architettura](#10-motore-di-calcolo-scheda-grafica-webgl2-condivisione-e-architettura)
+11. [Viaggi animati, editor delle tappe e Regia](#11-viaggi-animati-editor-delle-tappe-e-regia)
+12. [Guida didattica integrata](#12-guida-didattica-integrata)
 
 ---
 
@@ -49,7 +50,7 @@ Per sfruttare al meglio tutti i controlli è utile avere chiari quattro concetti
 ## 2. Struttura dell'interfaccia e layout adattivi
 
 L'app organizza i suoi elementi principali in quattro zone:
-1. **Intestazione superiore:** mostra il titolo, il pulsante **Condividi** (per copiare un link con lo stato attuale) e il collegamento **Guida - Ver. 1.17.0** che apre la Guida didattica in fondo alla pagina.
+1. **Intestazione superiore:** mostra il titolo, il pulsante **Condividi** (per copiare un link con lo stato attuale) e il collegamento **Guida - Ver. 2.1.1** che apre la Guida didattica in fondo alla pagina.
 2. **Area delle viste:** lo spazio centrale dove vengono disegnati il frattale, l'HUD (le informazioni sovraimpresse in alto a sinistra di ogni vista), l'eventuale griglia, il marker e il segmento del profilo.
 3. **Legenda cromatica:** collocata sotto le viste, traduce i colori sullo schermo in valori numerici di $\mu$, percentili o radici.
 4. **Barra strumenti e Pannello controlli:** racchiudono tutti i comandi operativi, suddivisi nelle schede **Frattale**, **Colore** e **Luce e rilievo**.
@@ -59,7 +60,7 @@ L'interfaccia rileva automaticamente le dimensioni dello schermo e adotta tre di
 - **Schermo verticale stretto (`compact`, larghezza $< 900\text{ px}$, tipico degli smartphone):** le viste occupano quasi tutto lo schermo e in basso compare una barra fissa con i 5 comandi essenziali (**Vista iniziale**, **Indietro**, **Zoom area**, **Viste** `1`/`2`/`4` e **Controlli**). Toccando **Controlli**, si apre dal basso un pannello a schede (**Frattale**, **Colore**, **Luce** e **Altro**) che puoi ridimensionare, chiudere con `✕` o `Esc`, oppure abbassare trascinando la maniglia superiore.
 - **Schermo orizzontale basso (`short`, altezza $< 500\text{ px}$):** la barra strumenti si posiziona verticalmente sul lato sinistro e il pannello dei controlli scorre da destra quando premi **Controlli**.
 
-Nella scheda **Altro** (presente nelle modalità `compact` e `short`) trovano posto tutti gli strumenti secondari che su schermo ampio stanno nella barra: **Cornici**, **Griglia**, i comandi del **Profilo**, **Julia dal marker**, **Anima colori**, **Salva PNG**, **Esporta JSON** e il numero di versione.
+Nella scheda **Altro** (presente nelle modalità `compact` e `short`) trovano posto tutti gli strumenti secondari che su schermo ampio stanno nella barra: **Cornici**, **Griglia**, i comandi del **Profilo**, **Julia dal marker**, **Anima colori**, **Salva PNG**, **Esporta JSON** (che ospita le schede **Stato** e **Viaggio**, mostrate come pannello dal basso o laterale; aprendo i **Controlli** il pannello si chiude) e il numero di versione.
 
 > **Icone informative (`i`):** accanto alle sezioni principali trovi piccoli pulsanti `i` che aprono brevi spiegazioni contestuali. Su schermo ampio (`wide`) le spiegazioni introduttive, della famiglia attiva e della luce partono già aperte; su schermi piccoli (`compact` e `short`) partono chiuse per non occupare spazio.
 
@@ -244,7 +245,7 @@ Per superare questo limite su **Mandelbrot ($d = 2$)** e **Julia ($d = 2$)**:
 
 ---
 
-## 10. Motore di calcolo, scheda grafica (WebGL2) e condivisione
+## 10. Motore di calcolo, scheda grafica (WebGL2), condivisione e architettura
 
 ### Calcolo parallelo e anteprima progressiva
 - **Web Worker:** i calcoli matematici delle orbite vengono suddivisi in fasce o riquadri (*tile*, sfruttando dove possibile l'ottimizzazione **Mariani–Silver** che riempie istantaneamente le aree interne uniformi) ed eseguiti in parallelo da più thread in background (*Web Worker*), così l'interfaccia rimane sempre reattiva.
@@ -255,15 +256,56 @@ Per superare questo limite su **Mandelbrot ($d = 2$)** e **Julia ($d = 2$)**:
 - **Ripiego automatico:** se il browser o il dispositivo non supportano WebGL2 (oppure se avvii l'app aggiungendo `?gpu=0` all'indirizzo web per diagnostica), il programma passa automaticamente alla colorazione su CPU mantenendo tutte le funzioni operative.
 
 ### Condividere, salvare ed esportare
-- **Condividi:** copia negli appunti un indirizzo web contenente il parametro `?s=...`, che racchiude in forma compatta l'intero stato dell'esplorazione (famiglia, parametri, zoom, coordinate ad alta precisione `chp`, colori, luci e viste). Chiunque apra quel link vedrà esattamente la tua stessa immagine.
+- **Condividi:** copia negli appunti un indirizzo web contenente il parametro `?s=...`, che racchiude in forma compatta l'intero stato dell'esplorazione (famiglia, parametri, zoom, coordinate ad alta precisione `chp`, colori, luci e viste). Chiunque apra quel link vedrà esattamente la tua stessa immagine. Per i percorsi animati è disponibile il link `?t=...` (vedi sezione 11), che ha precedenza su `?s=` qualora siano presenti entrambi; il vecchio formato `#v=` non è utilizzato.
 - **Salva PNG:** scarica sul dispositivo l'immagine della **vista attiva** alla risoluzione corrente, comprensiva di colori, luci e rilievi.
-- **Esporta JSON:** apre una finestra di dialogo in cui puoi leggere e copiare l'intero stato dell'app in formato testuale **JSON**, oppure incollare un JSON salvato in precedenza e applicarlo con un clic.
+- **Esporta JSON:** apre un pannello con le due schede **Stato** e **Viaggio**. Nella scheda **Stato** puoi leggere e copiare l'intero stato dell'app in formato testuale **JSON**, oppure incollare un JSON salvato in precedenza e applicarlo con un clic (incluso il blocco opzionale `newton` per personalizzare raggio di divergenza, tolleranza, soglia sulla derivata e colori di divergenza/singolarità).
+
+### Architettura modulare ed esecuzione offline
+- **Moduli ES (dalla 2.1.1):** l'applicazione è organizzata in moduli JavaScript nativi (`js/`), fogli di stile modulari (`css/`), frammento della guida (`fragments/guida.html`) e dati del laboratorio (`data/lab.json`), con punto di ingresso canonico `fractal-explorer.html` (`index.html` effettua il reindirizzamento automatico verso `./fractal-explorer.html`).
+- **Server HTTP vs uso offline (`file://`):** poiché la versione modulare legge via `fetch` il frammento guida, i dati del laboratorio e i sorgenti del motore, richiede un server HTTP (come GitHub Pages o `python -m http.server` in locale). Per utilizzare l'app direttamente offline tramite doppio clic (`file://`), è possibile generare il file singolo autonomo `dist/esploratore-frattali.html` con `node tools/build-monolith.mjs`.
 
 ---
 
-## 11. Guida didattica integrata
+## 11. Viaggi animati, editor delle tappe e Regia
 
-Scorrendo in fondo alla pagina (o premendo **Guida - Ver. 1.17.0** nell'intestazione) accedi alla **Guida didattica**, organizzata in quattro schede a fisarmonica:
+Dalla versione **2.0.0** (estesa nella **2.0.5** e **2.1.0**), puoi creare **Viaggi**: animazioni fluide tra più inquadrature, zoom profondi e configurazioni cromatiche. Apri **Esporta JSON** e passa alla scheda **Viaggio** (su schermi `compact` e `short` il pannello compare dal basso o di lato).
+
+### Modello del viaggio ed editor delle tappe
+- **Struttura a tappe:** ogni viaggio salva uno stato completo di partenza (`base`) e una lista di **tappe** (ciascuna memorizza solo le differenze rispetto alla base sulla vista pilota, sui parametri e sui colori).
+- **Aggiungere e modificare tappe:**
+  - **Aggiungi tappa da qui:** inserisce l'inquadratura corrente della vista pilota subito dopo la tappa selezionata (o in coda se nessuna è selezionata).
+  - **Selezione e aggiornamento:** cliccando una tappa nell'elenco la vista pilota si sposta istantaneamente a quello stato; **Aggiorna da qui** sovrascrive la tappa selezionata con lo stato corrente della vista.
+  - **Gestione e riordino:** puoi rinominare ogni tappa, duplicarla, eliminarla o cambiarne l'ordine trascinando la maniglia `⠿` oppure usando i pulsanti `▲` / `▼`. La prima tappa ha sempre durata `0` (non ha tratta in ingresso); spostando una tappa fuori dalla prima posizione viene assegnata una durata predefinita di `4 s`.
+  - **Annulla / Ripeti:** una pila fino a 30 passaggi permette di annullare o ripetere qualsiasi modifica all'elenco, inclusi **Applica JSON** e **Svuota viaggio**.
+
+### Timeline, scrub, rotte e anteprima percorso
+- **Timeline e cursore di scrub:** sotto l'elenco, la timeline mostra i segnaposto proporzionali all'istante di arrivo e la durata totale (`Σ durata + Σ pausa`). Trascinando il cursore puoi ispezionare qualunque istante del viaggio (calcolo rapido durante il trascinamento, qualità piena al rilascio).
+- **Parametri della tratta:** per ogni tappa dopo la prima puoi regolare **durata**, **pausa** in stazione, curva di **easing** (*lineare*, *inOutCubic*, *inOutSine*) e **rotta**:
+  - *Ottimale* (van Wijk–Nuij): curva morbida in spazio posizione/scala che mantiene visibile il bersaglio durante grandi variazioni di zoom;
+  - *Lineare*: interpolazione diretta tra centro e scala logaritmica;
+  - *Spline*: traiettoria curva morbida (*Catmull–Rom*) attraverso le tappe intermedie.
+- **Anteprima percorso:** attivando l'interruttore **Anteprima percorso**, sull'overlay delle viste compaiono la polilinea tratteggiata del centro e i segnaposto numerati delle tappe, funzionanti anche ad altissima precisione fino a $10^{-250}$.
+- **Cambio di parametri e famiglia:** lo zoom è interpolato su scala logaritmica e i centri in aritmetica esatta `BigInt`; i colori sfumano in spazio lineare / OKLab; i parametri discreti, le palette o un eventuale cambio di famiglia scattano a metà tratta.
+
+### Riproduzione in tempo reale (Player)
+- I comandi **▶ / ⏸** e **■** avviano, mettono in pausa o fermano il viaggio.
+- Il player salta automaticamente eventuali fotogrammi in ritardo per rispettare la durata reale e adatta dinamicamente la risoluzione (fattore da `0,2` a `1`) in base al tempo di calcolo, ripristinando la qualità piena in pausa, allo stop e a fine viaggio. Il fotogramma precedente resta visibile finché il nuovo non è pronto, evitando lampeggi.
+
+### Regia: formato, Safe Frame (Mirino) e letterbox
+- **Pannello Regia (`videoConfig`):** permette di impostare il rapporto d'aspetto (*16:9*, *16:10*, *21:9*, *9:16*, *4:3*, *1:1* oppure personalizzato `L : A`), copiare le proporzioni attuali con **Aggancia alla vista attiva** e scegliere **frame rate** (*24/30/60 fps*) e **risoluzione** (*480p–2160p*, memorizzati nel JSON).
+- **Safe Frame (Mirino):** attivando **Mirino**, sulla vista pilota compare un rettangolo centrato con il rapporto d'aspetto scelto, circondato da un passepartout oscurato. Le tappe ancorano centro e `span` al Safe Frame, così la composizione resta identica ridimensionando la finestra o aprendo il viaggio su un dispositivo diverso.
+- **Riproduzione in letterbox / pillarbox:** durante la riproduzione la vista pilota si adatta esattamente al Safe Frame con bande nere attorno, calcolando i soli pixel dell'inquadratura senza stiramenti né ritagli (cornici, anteprima percorso, profilo e marker sono temporaneamente nascosti).
+- **Adatta a un altro formato:** crea una copia del viaggio riancorata a un nuovo rapporto d'aspetto secondo la regola *contieni* (predefinita, include per intero la composizione originale), *mantieni larghezza* o *mantieni altezza*, con opzione di copia del JSON originale negli appunti e ripristino tramite **Annulla**.
+
+### Condividere o esportare un viaggio
+- **Copia link viaggio:** crea e copia un indirizzo `?t=...` (codificato in `d.` compresso oppure `j.` JSON in base64url). Aprendo quel link, l'app carica direttamente il viaggio e apre la scheda **Viaggio**.
+- **JSON del viaggio:** i pulsanti **Copia** e **Applica** consentono di salvare, modificare o ricaricare la definizione completa del viaggio in formato testuale.
+
+---
+
+## 12. Guida didattica integrata
+
+Scorrendo in fondo alla pagina (o premendo **Guida - Ver. 2.1.1** nell'intestazione) accedi alla **Guida didattica**, organizzata in quattro schede a fisarmonica:
 - **A · Manuale breve:** un riepilogo concettuale su navigazione, relazione tra Mandelbrot e Julia (dicotomia di Fatou–Julia), iterazioni, significato del nero, colori, cursore, griglia e profilo.
 - **B · Storia e riferimenti:** dodici schede storiche che raccontano i protagonisti e le scoperte dietro i frattali e i sistemi dinamici, complete di riferimenti bibliografici e link esterni.
 - **C · Applicazioni:** panoramica sull'uso pratico dei frattali fuori dalla matematica pura (analisi numerica, fisica statistica, progettazione di antenne frattali, grafica procedurale e modelli naturali).
