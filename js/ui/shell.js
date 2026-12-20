@@ -85,7 +85,8 @@ export function wire_ui_shell(){
  function applyMode(){
   const wide=root.getAttribute('data-ui')==='wide',ptog=$('ptog');
   if(wide){
-   MOVE_BAR.forEach(id=>{const e=$(id);if(e)bar.insertBefore(e,moreBtn||cb);});
+   const ref=(moreBtn&&moreBtn.parentNode===bar)?moreBtn:(cb&&cb.parentNode===bar?cb:null);
+   MOVE_BAR.forEach(id=>{const e=$(id);if(e)bar.insertBefore(e,ref);});
    if(morePan)MOVE_SEC.forEach(id=>{const e=$(id);if(e)morePan.appendChild(e);});
   }else{
    setMore(false);

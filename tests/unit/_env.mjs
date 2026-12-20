@@ -149,12 +149,27 @@ export class MockElement {
   }
   insertBefore(c, ref) {
     if (!ref) return this.appendChild(c);
-    if (c.parentNode) c.parentNode.removeChild(c);
     const i = this.children.indexOf(ref);
+    if (i < 0) {
+      throw new DOMException(
+        "Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node.",
+        'NotFoundError',
+      );
+    }
+    if (c === ref) return c;
+    if (c.parentNode) c.parentNode.removeChild(c);
+    const idx = this.children.indexOf(ref);
     c.parentNode = this;
-    if (i < 0) this.children.push(c);
-    else this.children.splice(i, 0, c);
+    this.children.splice(idx, 0, c);
     return c;
+  }
+  contains(node) {
+    let cur = node;
+    while (cur) {
+      if (cur === this) return true;
+      cur = cur.parentNode || null;
+    }
+    return false;
   }
   remove() { if (this.parentNode) this.parentNode.removeChild(this); }
   addEventListener(ev, fn) {
@@ -206,7 +221,15 @@ export class MockElement {
     }
   }
   querySelectorAll(sel) {
-    const parts = String(sel).trim().split(/\s+/);
+    const raw = String(sel).trim();
+    if (raw.startsWith(':scope')) {
+      const rest = raw.slice(6).trim();
+      if (rest.startsWith('>')) {
+        const sub = rest.slice(1).trim();
+        return this.children.filter((ch) => matchSimple(ch, sub));
+      }
+    }
+    const parts = raw.split(/\s+/);
     const out = [];
     const walk = (node, idx) => {
       for (const ch of node.children) {
@@ -290,6 +313,22 @@ export function installMockEnv() {
     }
     throw new Error('Unexpected fetch in test: ' + url);
   };
-  if (!globalThis.window.addEventListener) globalThis.window.addEventListener = () => {};
+  const winListeners = new Map();
+  globalThis.window.addEventListener = (ev, fn) => {
+    const arr = winListeners.get(ev) || [];
+    arr.push(fn);
+    winListeners.set(ev, arr);
+  };
+  globalThis.window.removeEventListener = (ev, fn) => {
+    const arr = winListeners.get(ev);
+    if (!arr) return;
+    const i = arr.indexOf(fn);
+    if (i >= 0) arr.splice(i, 1);
+  };
+  globalThis.window.dispatchEvent = (ev) => {
+    const t = typeof ev === 'string' ? ev : ev?.type;
+    for (const fn of winListeners.get(t) || []) fn.call(globalThis.window, ev);
+    return true;
+  };
   return { doc, clipboardLog };
 }

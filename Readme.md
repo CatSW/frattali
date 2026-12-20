@@ -49,7 +49,35 @@ Dalla cartella del repository (i moduli ES non funzionano da `file://`):
 
     python -m http.server 8000
 
-poi aprire `http://localhost:8000/fractal-explorer.html` e, dopo ogni modifica, ricaricare con Ctrl+F5 (la cache del browser può servire moduli vecchi; in DevTools > Network si può spuntare «Disable cache»).
+poi aprire `http://localhost:8000/fractal-explorer.html`.
+
+> **Attenzione alla cache dei moduli ES (`Ctrl+F5` da solo spesso non basta):** `python -m http.server` non invia l'intestazione `Cache-Control: no-store`. Di conseguenza Edge/Chrome applicano la cache euristica sui singoli file `js/*.js` importati da `<script type="module">` e, anche premendo `Ctrl+F5`, possono continuare a servire moduli vecchi già in cache disco dopo un aggiornamento o un cambio versione, causando errori di disallineamento con l'HTML.
+>
+> Per evitare problemi in sviluppo locale:
+> 1. **Nel browser (obbligatorio se la pagina era già stata aperta prima):** apri DevTools (`F12`) → scheda **Rete / Network** → spunta **Disabilita cache / Disable cache**, poi ricarica tenendo DevTools aperto (oppure clicca col tasto destro sul pulsante *Aggiorna* con DevTools aperto e scegli **Svuota la cache e aggiorna forzatamente**).
+> 2. **Server Python senza cache (`no-store`):** per impedire al browser di memorizzare nuovi file tra una modifica e l'altra:
+>
+>        python -c "import http.server; H=type('NoCache',(http.server.SimpleHTTPRequestHandler,),{'end_headers':lambda s:(s.send_header('Cache-Control','no-store'),super(type(s),s).end_headers())}); http.server.ThreadingHTTPServer(('127.0.0.1',8000),H).serve_forever()"
+>
+>    *(Nota: se i vecchi moduli erano già stati salvati in cache da una sessione precedente con `python -m http.server`, il comando `no-store` non forza da solo lo scarto di voci ancora ritenute fresche: esegui comunque una volta «Svuota la cache e aggiorna forzatamente» o «Disabilita cache».)*
+
+#### Testare su mobile in rete locale (LAN, prima del `push`)
+
+Per provare l'app su smartphone o tablet connessi alla stessa rete Wi-Fi/LAN senza pubblicare prima su GitHub Pages:
+
+1. **Individua l'IP locale del PC** eseguendo nel terminale Windows:
+
+       ipconfig
+
+   e annota il valore di `Indirizzo IPv4` (o `IPv4 Address`) della scheda di rete attiva (Wi-Fi o Ethernet), ad esempio `192.168.1.61`.
+2. **Avvia il server dalla root del repository** in ascolto su tutte le interfacce (`--bind 0.0.0.0`):
+
+       python -m http.server 8000 --bind 0.0.0.0
+
+   *(Se vuoi evitare la cache dei moduli ES anche su mobile, usa il server `no-store` sostituendo `'127.0.0.1'` con `'0.0.0.0'`; su Windows, alla prima esecuzione, consenti l'accesso di Python sulle reti private nel Firewall se richiesto.)*
+3. **Apri sul browser dello smartphone** `http://<IP_LOCALE>:8000/fractal-explorer.html`, ad esempio:
+
+       http://192.168.1.61:8000/fractal-explorer.html
 
 ### Struttura
 

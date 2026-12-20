@@ -70,6 +70,38 @@ def main():
         )
         r.check("wide above-the-fold e toolbar #mainbar su una sola riga", all(wide_layout.values()), str(wide_layout))
 
+        has_favicon = pg.evaluate("() => !!document.querySelector('head link[rel~=\"icon\"][href]')")
+        r.check("head dichiara favicon (<link rel='icon'>) per evitare 404", has_favicon)
+
+        sticky_scroll = pg.evaluate(
+            "() => {"
+            "  const maxY = Math.max(0, document.documentElement.scrollHeight - innerHeight);"
+            "  window.scrollTo(0, maxY);"
+            "  const b = document.getElementById('mainbar').getBoundingClientRect();"
+            "  const sy = window.scrollY;"
+            "  window.scrollTo(0, 0);"
+            "  return {sy, top: Math.round(b.top), bottom: Math.round(b.bottom), innerH: innerHeight};"
+            "}"
+        )
+        r.check(
+            "wide toolbar #mainbar resta agganciata in basso durante lo scroll desktop",
+            sticky_scroll["sy"] > 0
+            and sticky_scroll["top"] >= 0
+            and sticky_scroll["bottom"] <= sticky_scroll["innerH"]
+            and sticky_scroll["bottom"] >= sticky_scroll["innerH"] - 24,
+            str(sticky_scroll),
+        )
+
+        pg.set_viewport_size({"width": 600, "height": 900})
+        pg.wait_for_function("() => document.documentElement.getAttribute('data-ui') === 'compact'", timeout=3000)
+        pg.set_viewport_size({"width": 1280, "height": 800})
+        pg.wait_for_function("() => document.documentElement.getAttribute('data-ui') === 'wide'", timeout=3000)
+        rt_ok = pg.evaluate(
+            "() => ['frames','grid','anim','morebtn'].every(id => document.getElementById(id)?.parentElement?.id === 'mainbar')"
+            " && ['pick','profile','profclear','profcenter','profgraf','save','ptog','sharestate'].every(id => document.getElementById(id)?.parentElement?.id === 'morepanel')"
+        )
+        r.check("wide -> compact -> wide ripristina i pulsanti in #mainbar e #morepanel senza errori", rt_ok)
+
         wide_info = pg.evaluate(
             "() => {"
             "  const ir = document.getElementById('info-intro-row');"

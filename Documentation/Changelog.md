@@ -18,6 +18,10 @@ Le date sono nel formato `AAAA-MM-GG`.
 
 ## [2.2.0] — 2026-12-20 · Rifinimento UI/UX, layout desktop e griglia dinamica
 
+### Corretto
+
+- Toolbar desktop fissa in basso, guardia insertBefore, favicon inline, test e note Readme.
+
 ### Aggiunto
 - **Pannello azioni secondarie su Desktop (`#morebtn` / `#morepanel`)**: menu a comparsa nella barra principale con *Julia dal marker*, controlli del *Profilo* (`Profilo`, `Cancella profilo`, `Centra sul segmento`, `Grafici`), *Salva PNG*, *Nascondi pannello* ed *Esporta JSON*; chiusura tramite pulsante toggle, clic esterno o `Esc` (con precedenza sulle didascalie).
 - **Sezioni collassabili nel pannello laterale Desktop**: gruppi *Frattale* (aperto di default), *Colore* e *Luce e rilievo* (chiusi di default) gestiti tramite intestazioni interattive (`#ctog-f`, `#ctog-c`, `#ctog-l`), lasciando invariati tab e barra inferiore su Mobile e landscape compatto.

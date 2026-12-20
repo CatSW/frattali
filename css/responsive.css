@@ -4,13 +4,16 @@
 .shead,#ctlbtn{display:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 html[data-ui=wide] #tabother{display:none}
-html[data-ui=wide] body{padding-bottom:20px}
+html[data-ui=wide] body{padding-bottom:68px}
 html[data-ui=wide] .head{margin:4px 0 6px}
 html[data-ui=wide] h2{margin:28px 0 10px}
 html[data-ui=wide] .panel>.card.collapsed>.cbody{display:none}
 html[data-ui=wide] .panel>.card.collapsed{padding-bottom:12px}
 html:not([data-ui=wide]) .panel>.card>.cbody{display:grid}
-html[data-ui=wide] #mainbar{flex-wrap:nowrap;align-items:center;gap:6px}
+html[data-ui=wide] .barwrap{position:fixed;left:12px;right:366px;bottom:0;z-index:36;display:flex;flex-direction:column-reverse;gap:8px;margin:0;padding:8px 0 10px;background:var(--ground);border-top:1px solid var(--rule)}
+html[data-ui=wide] .app.full .barwrap{right:12px}
+html[data-ui=wide] #mainbar{flex-wrap:nowrap;align-items:center;gap:6px;margin:0}
+html[data-ui=wide] .morepanel{margin:0}
 html[data-ui=wide] #mainbar>.tbtn,html[data-ui=wide] #mainbar>.seg>.tbtn{white-space:nowrap;flex-shrink:0;padding:8px 10px}
 html[data-ui=wide] #mainbar>.seg{flex-shrink:0;gap:4px}
 html[data-ui=wide] #mainbar>#morebtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px}
