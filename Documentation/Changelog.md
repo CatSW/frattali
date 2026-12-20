@@ -16,6 +16,22 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), ver
 
 Le date sono nel formato `AAAA-MM-GG`.
 
+## [2.2.0] — 2026-12-20 · Rifinimento UI/UX, layout desktop e griglia dinamica
+
+### Aggiunto
+- **Pannello azioni secondarie su Desktop (`#morebtn` / `#morepanel`)**: menu a comparsa nella barra principale con *Julia dal marker*, controlli del *Profilo* (`Profilo`, `Cancella profilo`, `Centra sul segmento`, `Grafici`), *Salva PNG*, *Nascondi pannello* ed *Esporta JSON*; chiusura tramite pulsante toggle, clic esterno o `Esc` (con precedenza sulle didascalie).
+- **Sezioni collassabili nel pannello laterale Desktop**: gruppi *Frattale* (aperto di default), *Colore* e *Luce e rilievo* (chiusi di default) gestiti tramite intestazioni interattive (`#ctog-f`, `#ctog-c`, `#ctog-l`), lasciando invariati tab e barra inferiore su Mobile e landscape compatto.
+- **Griglia dinamica con linee di riferimento (`js/view/overlays.js`)**: linee sottili grigio chiaro tratteggiate allineate alle tacche principali degli assi, ritagliate sul rettangolo di vista (con supporto a `rot ≠ 0`), soglia adattiva LOD (`stepPx >= 24`, passo ≥ 20 px) e aggiornamento automatico durante pan, zoom e cambio vista.
+
+### Modificato
+- **Versione e intestazione**: `APP_VERSION` aggiornata a `2.2.0` (`APP_VERSION_SHORT = '2.2'`); pulsanti di testata **Condividi** (`#share`) e **Guida** (`#guide`) uniformati con icona SVG 16×16 ed etichetta testuale visibile sia su Mobile sia su Desktop (`state-io.js` aggiorna il solo `<span>` di `#guide` preservando l'icona).
+- **Didascalie e barra palette**: su Mobile la barra della palette (`#legend`) rimane sempre visibile e le didascalie (`.lede` prefissata da `Ver. 2.2.0 — ` e `#infopanel` con `#lgtxt` + `#famtxt`) mostrano un'anteprima a 2 righe espandibile al clic; su Desktop le didascalie sono aggregate in `#infopanel` sotto la barra principale, espanse di default con una singola icona informativa `(i)`.
+- **Viewport e barra principale Desktop (`wide`)**: altezza dell'area vista calibrata con `clamp(300px, calc(100dvh - 200px), 1150px)` per la visibilità above-the-fold; barra `#mainbar` organizzata su una singola riga (`Vista iniziale`, `Indietro`, `Zoom area`, `Viste 1/2/4`, `Cornici`, `Griglia`, `Anima` e `Altro`), con compattazione automatica dei pulsanti su desktop stretto.
+- **Suite E2E, golden browser e contratto modulare**: aggiornati `docs/CONTRACT.md`, la suite Playwright (`tests/e2e/`) e `tests/golden/browser-golden.json` al layout `2.2.0` (motore di calcolo invariato).
+
+### Note
+- **Congelamento del monolite offline**: `tools/build-monolith.mjs` e `dist/esploratore-frattali.html` restano congelati alla versione `2.1.1` (sospesi fino a eventuale riallineamento futuro).
+
 ## 2.1.1 · 2026-12-20 · Consolidamento modulare, suite di test e documentazione
 
 ### Aggiunto

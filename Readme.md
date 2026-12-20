@@ -4,7 +4,7 @@ copyright: "© 2026 Stefano Vesco (IK0VCK) - CatSW. All rights reserved."
 author: IK0VCK
 product: fractal-explorer
 type: root-readme
-version: 2.1.1
+version: 2.2.0
 updated: 2026-12-20
 ---
 # [Esploratore di Frattali](https://catsw.github.io/frattali/fractal-explorer.html) <img src="Documentation/CatSW.png" width=30 />
@@ -30,6 +30,14 @@ Per l'uso completamente offline tramite doppio clic (`file://`), generare il sin
     node tools/build-monolith.mjs
 
 Il file generato include tutti gli stili, la guida, i dati e i moduli in un unico HTML autonomo (in modalità `file://` restano comunque disponibili importazione ed esportazione JSON di stati e viaggi).
+
+> **Nota sullo stato del monolite offline (`2.1.1`):** `dist/esploratore-frattali.html` e `tools/build-monolith.mjs` sono stati testati alla versione `2.1.1` e risultano attualmente congelati/sospesi fino a eventuale riallineamento futuro; non includono quindi gli aggiornamenti introdotti dalla versione `2.2.0`.
+
+## Interfaccia, controlli e griglia dinamica (2.2.0)
+
+- **Testata e didascalie**: i pulsanti **Condividi** e **Guida** mostrano icona ed etichetta testuale sia su Desktop sia su Mobile; la barra della palette rimane sempre visibile. Su Mobile le didascalie (prefissate da `Ver. 2.2.0 — `) mostrano un'anteprima a 2 righe espandibile al clic; su Desktop sono aggregate in un pannello informativo espanso sotto la barra principale.
+- **Layout Desktop (`wide`)**: altezza dell'area vista calibrata per la visibilità immediata; barra principale su una sola riga (*Vista iniziale*, *Indietro*, *Zoom area*, *Viste 1/2/4*, *Cornici*, *Griglia*, *Anima*, oltre al menu **Altro** con le azioni secondarie: *Julia dal marker*, *Profilo*, *Salva PNG*, *Nascondi pannello* ed *Esporta JSON*). Il pannello laterale organizza i controlli in sezioni collassabili (*Frattale* aperta di default, *Colore* e *Luce e rilievo* chiuse di default); su Mobile e landscape compatto rimangono invariati barra inferiore e tab.
+- **Griglia dinamica (`G` / pulsante Griglia)**: disegna sull'overlay gli assi Re/Im, le tacche a passo 1-2-5 e linee di riferimento sottili tratteggiate allineate alle tacche con soglia adattiva (LOD), supporto alla rotazione della vista e ridisegno automatico su pan, zoom e cambio vista.
 
 ## Architettura modulare e sviluppo locale
 
@@ -63,13 +71,13 @@ poi aprire `http://localhost:8000/fractal-explorer.html` e, dopo ogni modifica, 
 | `js/view/views.js` | 7.3 KB | registro delle viste (`VPS`), helper, adattamento IFS/strange/geo |
 | `js/view/viewport.js` | 21.9 KB | classe `Viewport`: ciclo di vita, buffer, disegno, HUD |
 | `js/view/viewport-input.js` | 17.6 KB | metodi di `Viewport`: puntatore, gesti, zoom a finestra, marker, segmento di profilo |
-| `js/view/overlays.js` | 16.0 KB | cornici proiettate, griglia, overlay |
+| `js/view/overlays.js` | 16.0 KB | cornici proiettate, griglia dinamica con linee di riferimento, overlay |
 | `js/view/layout.js` | 12.1 KB | layout 1/2/4 viste, vista attiva, tastiera di vista |
 | `js/view/legend.js` | 11.0 KB | legenda del colore |
 | `js/view/profile.js` | 14.3 KB | profilo e grafici |
 | `js/ui/params.js` | 16.6 KB | parametri, UI colore, preset, cronologia, `setStatus`, didascalie |
 | `js/ui/toolbar.js` | 5.8 KB | reset, zoom, layout, animazione, tastiera, schermo intero |
-| `js/ui/shell.js` | 6.8 KB | UI adattiva (pannelli, bottom sheet), didascalie, guida a fisarmonica |
+| `js/ui/shell.js` | 6.8 KB | UI adattiva (pannelli collassabili, menu Altro, bottom sheet), didascalie, guida a fisarmonica |
 | `js/ui/lab.js` | 2.7 KB | laboratorio (esperimenti da `data/lab.json`) |
 | `js/state/state-io.js` | 17.0 KB | `getState`/`applyState`, link `?s=`, condivisione, parametri Newton |
 | `js/trip/trip.js` | 24.0 KB | modello Viaggi: puro (interpolazione, rotte, easing, JSON, `travelToState`) |
@@ -92,12 +100,12 @@ Richiede Node >= 18 per gli strumenti JS; Python 3 e Playwright (Chromium) per i
 
 - `node tools/check-modules.mjs`: verifica statica dei moduli ESM (`vm.SourceTextModule`), catena di avvio (`index.html` -> `fractal-explorer.html` -> `js/main.js`), regole di strato/cicli, coerenza della versione, motore concatenato e case-sensitivity via `git ls-files`.
 - `python tools/check-deps.py`: verifica strutturale e case-sensitivity equivalente in Python.
-- `node tools/build-monolith.mjs [uscita.html]`: rigenera il singolo HTML autonomo offline eseguibile via `file://` (di default `dist/esploratore-frattali.html`).
+- `node tools/build-monolith.mjs [uscita.html]`: rigenera il singolo HTML autonomo offline eseguibile via `file://` (di default `dist/esploratore-frattali.html`; congelato/sospeso alla versione `2.1.1`).
 - `node tools/api-index.mjs`: rigenera `docs/API.md` senza dipendenze npm esterne; con `--pack <moduli...>` estrae le sole interfacce importate dai moduli indicati.
 - `node --test tests/unit/*.test.mjs`: esegue i 34 unit test Node (con mock minimo in `tests/unit/_env.mjs`) su `bigfix`, `viewmath`, `core`, `families`, `palettes`, `version`, `trip`, `color` e `state-io`.
 - `node tests/golden-engine.mjs` e `node tests/golden-trip.mjs`: test di non regressione del motore (34 scenari worker contro `tests/golden/engine.json`) e del modello Viaggi (5 viaggi contro `tests/golden/trip.json`); usare `--update` solo per aggiornamenti intenzionali.
-- `python tests/e2e/persist_e2e.py`, `viewport_e2e.py`, `ui_e2e.py`, `trip_gpu_e2e.py`: suite E2E Playwright Python (126 verifiche complessive su persistenza `?s=`/`?t=`/JSON/Newton, viewport/layout/profilo, UI/famiglie/layout adattivi/laboratorio, Viaggi/Safe Frame/parità CPU-GPU).
-- `python tools/capture_golden.py --check-all`: verifica i golden browser Playwright (CPU, GPU, viaggi, layout adattivi) e la parità tra `fractal-explorer.html` e `dist/esploratore-frattali.html`.
+- `python tests/e2e/persist_e2e.py`, `viewport_e2e.py`, `ui_e2e.py`, `trip_gpu_e2e.py`: suite E2E Playwright Python (141 verifiche complessive su `fractal-explorer.html` per persistenza `?s=`/`?t=`/JSON/Newton, viewport/layout/profilo, UI/famiglie/layout adattivi/laboratorio, Viaggi/Safe Frame/parità CPU-GPU).
+- `python tools/capture_golden.py --check`: verifica i golden browser Playwright (CPU, GPU, viaggi, layout adattivi) su `fractal-explorer.html` (`2.2.0`); `--check-all` confronta anche `dist/esploratore-frattali.html` (congelato alla `2.1.1`).
 - `tests/browser/compare.mjs`: harness Puppeteer legacy per confronti diretti nel browser tra due versioni (richiede `npm i` in `tests/browser/` e Chrome/Edge).
 
 ### Pubblicare su GitHub Pages
