@@ -44,15 +44,35 @@ export function makeInfo(id,html,o){
    const lab=o.label||'Informazioni';btn.title=lab;btn.setAttribute('aria-label',lab);
   }
   btn.setAttribute('aria-controls',pan.id);
-  if(o.el&&o.el.parentNode)o.el.parentNode.insertBefore(btn,pan);
-  else if(o.mount){o.mount.appendChild(btn);o.mount.appendChild(pan);}
-  else return null;
-  const api={btn:btn,panel:pan,
+  const preview=!!o.preview&&!o.title;
+  let row=null;
+  if(preview){
+   row=document.createElement('div');row.className='irow iprev';row.id='info-'+id+'-row';
+   if(o.el&&o.el.parentNode){o.el.parentNode.insertBefore(row,pan);row.appendChild(btn);row.appendChild(pan);}
+   else if(o.mount){row.appendChild(btn);row.appendChild(pan);o.mount.appendChild(row);}
+   else return null;
+  }else{
+   if(o.el&&o.el.parentNode)o.el.parentNode.insertBefore(btn,pan);
+   else if(o.mount){o.mount.appendChild(btn);o.mount.appendChild(pan);}
+   else return null;
+  }
+  const api={btn:btn,panel:pan,row:row,
    isOpen(){return btn.getAttribute('aria-expanded')==='true';},
-   set(v){v=!!v;btn.setAttribute('aria-expanded',v?'true':'false');pan.hidden=!v;return api;},
+   set(v){v=!!v;btn.setAttribute('aria-expanded',v?'true':'false');
+    if(preview){pan.hidden=false;row.classList.toggle('open',v);pan.classList.toggle('iprev-open',v);pan.classList.toggle('iprev-closed',!v);}
+    else{pan.hidden=!v;}
+    return api;},
    open(){return api.set(true);},close(){return api.set(false);},toggle(){return api.set(!api.isOpen());},
    setHtml(h){pan.innerHTML=h;return api;}};
   btn.addEventListener('click',()=>api.toggle());
+  if(preview){
+   pan.addEventListener('click',e=>{
+    if(e.target&&e.target.closest&&e.target.closest('a,button,input,select'))return;
+    const sel=window.getSelection&&window.getSelection().toString();
+    if(sel)return;
+    api.toggle();
+   });
+  }
   api.set(!!o.open);
   if(!o.noEsc)INFOS.push(api);
   return api;

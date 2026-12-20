@@ -1,7 +1,7 @@
 import {$} from '../core/core.js';
 import {APP_VERSION, APP_VERSION_SHORT, GUIDE_URL} from '../core/version.js';
 import {makeInfo} from './params.js';
-import {LG, legendSync} from '../view/legend.js';
+import {legendSync} from '../view/legend.js';
 
 
 
@@ -12,6 +12,7 @@ export function wire_ui_shell(){
 /* ---------- 1.17.0: UI adattiva (barra inferiore, bottom sheet a tab, drawer in landscape basso) ---------- */
 (function(){
  const root=document.documentElement,panel=document.querySelector('.panel'),bar=$('mainbar');
+ let syncInfo=null;
  if(!panel||!bar)return;
  panel.id='panel';
  const ic=p=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';
@@ -53,23 +54,40 @@ export function wire_ui_shell(){
    else if(e.parentNode!==tools)tools.appendChild(e);});
   if(wide)openSheet(false);
   else{const a=$('app');if(a&&a.classList.contains('full')){a.classList.remove('full');ptog.textContent='Nascondi pannello';}if(!panel.dataset.tab)setTab('f');}
-  const g=$('guide');if(g)g.textContent=wide?'Guida - Ver. '+APP_VERSION_SHORT:'Guida';
-  vi.textContent='Versione '+APP_VERSION+' \u00b7 28 novembre 2026';
+  const g=$('guide');
+  if(g){const gs=g.querySelector('span');const t=wide?'Guida - Ver. '+APP_VERSION_SHORT:'Guida';if(gs)gs.textContent=t;else g.textContent=t;}
+  vi.textContent='Versione '+APP_VERSION+' \u00b7 20 dicembre 2026';
+  if(syncInfo)syncInfo(wide);
  }
  setTab('f');applyMode();addEventListener('uimode',applyMode);
-})();
 
 /* ---------- avvio ---------- */
-(function(){ // didascalie «i»: introduzione aperta solo su desktop; famiglia e luce chiuse
- const mobile=document.documentElement.getAttribute('data-ui')!=='wide';
- makeInfo('intro',undefined,{el:document.querySelector('.lede'),label:'Informazioni: come si usa',open:!mobile});
- makeInfo('fam',undefined,{el:$('famtxt'),label:'Informazioni sulla famiglia',open:!mobile});
- const nt=document.querySelector('.card .note');
- if(nt)makeInfo('luce',undefined,{el:nt,label:'Informazioni su luce e rilievo',open:!mobile});
- // 1.9.5: testo sui criteri di arresto (chiuso) dentro la legenda; su mobile l'intera legenda è un pannello «i» chiuso
- LG.infoTxt=makeInfo('arresto',undefined,{el:$('lgtxt'),label:'Informazioni: criteri di arresto e colori',open:!mobile});
- LG.info=makeInfo('legenda',undefined,{el:$('legend'),label:'Legenda cromatica',open:!mobile});
- legendSync();
+ (function(){ // 2.2.0: Mobile: 2 didascalie con anteprima a 2 righe; Desktop: blocco unico sotto #mainbar espanso di default
+  const wide0=root.getAttribute('data-ui')==='wide';
+  const lede=document.querySelector('.lede'),infoPan=$('infopanel');
+  if(lede&&!lede.querySelector('.lede-ver')){
+   const vs=document.createElement('span');vs.className='lede-ver';vs.textContent='Ver. '+APP_VERSION+' \u2014 ';
+   lede.insertBefore(vs,lede.firstChild);
+  }
+  const introInfo=lede?makeInfo('intro',undefined,{el:lede,label:'Informazioni: come si usa',open:false,preview:true}):null;
+  const techInfo=infoPan?makeInfo('info',undefined,{el:infoPan,label:'Informazioni e note tecniche',open:wide0,preview:true}):null;
+  const nt=document.querySelector('.card .note');
+  if(nt)makeInfo('luce',undefined,{el:nt,label:'Informazioni su luce e rilievo',open:wide0});
+  syncInfo=wide=>{
+   if(wide){
+    if(introInfo&&introInfo.row)introInfo.row.style.display='none';
+    if(lede&&infoPan&&lede.parentNode!==infoPan)infoPan.insertBefore(lede,infoPan.firstChild);
+    if(techInfo)techInfo.open();
+   }else{
+    if(lede&&introInfo&&introInfo.row&&lede.parentNode!==introInfo.row)introInfo.row.appendChild(lede);
+    if(introInfo&&introInfo.row)introInfo.row.style.display='';
+    if(introInfo)introInfo.close();
+    if(techInfo)techInfo.close();
+   }
+  };
+  syncInfo(wide0);
+  legendSync();
+ })();
 })();
 
 (function(){ // 1.13.5: guida didattica a fisarmonica (una scheda aperta alla volta); se makeInfo non riesce, le schede restano visibili

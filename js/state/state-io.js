@@ -276,7 +276,7 @@ function buildShareLink(){
 export function wire_state_state_io(){
 
 (function(){
- const g=$('guide');g.textContent='Guida - Ver. '+APP_VERSION_SHORT;g.href=GUIDE_URL;g.target='_blank';g.rel='noopener noreferrer';
+ const g=$('guide');if(g){const gs=g.querySelector('span');if(gs)gs.textContent='Guida - Ver. '+APP_VERSION_SHORT;else g.textContent='Guida - Ver. '+APP_VERSION_SHORT;g.href=GUIDE_URL;g.target='_blank';g.rel='noopener noreferrer';}
  const panel=$('sharepanel'),txt=$('sharetxt');
  let open=false;
  function closeShare(){open=false;panel.style.display='none';if(window.TRIPAPI)window.TRIPAPI.pause();}

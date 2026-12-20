@@ -8,7 +8,7 @@ import {APP_VERSION, APP_VERSION_SHORT, GUIDE_URL} from '../../js/core/version.j
 
 test('versione e URL guida coerenti con fractal-explorer.html', () => {
   assert.match(APP_VERSION, /^\d+\.\d+\.\d+$/);
-  assert.match(APP_VERSION_SHORT, /^\d+\.\d+\.\d+$/);
+  assert.match(APP_VERSION_SHORT, /^\d+\.\d+(?:\.\d+)?$/);
   assert.match(GUIDE_URL, /^https:\/\/github\.com\/CatSW\/frattali\//);
 
   const html = fs.readFileSync(new URL('../../fractal-explorer.html', import.meta.url), 'utf8');

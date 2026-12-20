@@ -36,6 +36,13 @@
 .ibtn:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .card>.ibtn{justify-self:start}
 .ipan[hidden]{display:none!important}
+.irow{display:flex;align-items:flex-start;gap:8px;margin:6px 0}
+.irow>.ibtn{flex:none;margin:0}
+.irow>.ipan{flex:1 1 auto;min-width:0}
+.irow.iprev>.ipan{cursor:pointer}
+.irow.iprev:not(.open)>.ipan{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-overflow:ellipsis}
+.irow.iprev:not(.open)>.ipan #lgtxt,.irow.iprev:not(.open)>.ipan p{display:inline;margin:0}
+.irow.iprev:not(.open)>.ipan p+p::before,.irow.iprev:not(.open)>.ipan .lede+#lgtxt:not([style*="none"])::before,.irow.iprev:not(.open)>.ipan #lgtxt:not([style*="none"])+p::before,.irow.iprev:not(.open)>.ipan .lede+#lgtxt[style*="none"]+p::before{content:" "}
 @media (max-width:699px),(orientation:landscape) and (max-height:499px),(pointer:coarse){.ibtn{min-width:40px;min-height:40px}}
 /* 1.9.5 — legenda cromatica condivisa */
 .legend{margin:8px 2px 0;font:12px/1.35 var(--sans);color:var(--muted)}
@@ -57,9 +64,6 @@
 .lgsw{width:26px;height:12px;flex:none;border:1px solid var(--rule);border-radius:3px}
 .lgcaprow{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
 .lgcap{margin:0;flex:1 1 220px}
-.lgcaprow .ipan{flex:0 0 100%;margin:2px 0 6px}
-.lgcaprow .ipan p{margin:4px 0}
-@media (min-width:900px) and (pointer:fine){#info-legenda{display:none}}
 /* 1.10.0 — fonte colore: sotto-controlli e descrizione dei preset */
 .srcbox{display:grid;gap:6px}
 #presetdesc,.srcnote{font-size:13px;color:var(--muted);margin:0}
@@ -92,4 +96,3 @@
  .profpanel .pbody{height:calc(42vh - 88px);min-height:160px}
 }
 .vpr .ptrn{stroke:#ffd166;stroke-width:1.5;stroke-dasharray:4 3}
-

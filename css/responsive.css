@@ -7,7 +7,9 @@ html[data-ui=wide] #tabother{display:none}
 html:not([data-ui=wide]) .kicker,html:not([data-ui=wide]) .updated,html:not([data-ui=wide]) #ptog{display:none}
 html:not([data-ui=wide]) .head{margin:6px 0 4px}
 html:not([data-ui=wide]) .head h1{font-size:20px}
-html:not([data-ui=wide]) #share span{display:none}
+html[data-ui=wide] .lede-ver{display:none}
+html:not([data-ui=wide]) .infopanel{font-size:13px;line-height:1.4}
+html:not([data-ui=wide]) .infopanel #famtxt{font-size:13px}
 html:not([data-ui=wide]) .app{grid-template-columns:minmax(0,1fr)}
 html:not([data-ui=wide]) .panel{position:fixed;z-index:35;display:block;overflow:auto;overscroll-behavior:contain;background:var(--ground);box-shadow:0 -8px 28px rgba(0,0,0,.35);visibility:hidden;transition:transform .2s ease,visibility 0s .2s;padding:0 10px 12px;max-height:none}
 html:not([data-ui=wide]) .app.full .panel{display:block}
