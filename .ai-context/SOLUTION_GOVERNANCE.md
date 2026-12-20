@@ -1,7 +1,7 @@
 ---
 title: SOLUTION_GOVERNANCE - frattali
 solution: frattali
-updated: 2026-12-18
+updated: 2026-12-20
 workflow: TDM 1.6
 ---
 # Esploratore di polinomi f(z) - Solution Governance
@@ -13,7 +13,7 @@ workflow: TDM 1.6
 
 ## Active Plan
 - File: `.ai-context/Piano-Multi-Task.md`
-- Alias: frappe
+- Alias: mandrake
 
 ## ContextBundler Output Configuration
 - `ContextBundler_output_base64: false`
